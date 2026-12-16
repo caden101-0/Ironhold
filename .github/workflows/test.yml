@@ -1,0 +1,17 @@
+name: Smoke test
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Syntax check every game file
+        run: for f in js/*.js; do node --check "$f"; done
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install browser
+        run: pip install playwright && playwright install --with-deps chromium
+      - name: Run smoke test
+        run: python tests/smoke.py
