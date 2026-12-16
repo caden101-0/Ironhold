@@ -52,7 +52,7 @@ function wAngles(it){const L=it.filter(o=>o.g==='L'),R=it.filter(o=>o.g==='R'),a
 const wR=$('rw');let wSig='';
 /* icon pictures: assets/icons/<file>.svg|png (see assets/icons/README.md). Missing file = placeholder stays. */
 function iconFile(k){if(k.startsWith('u:'))return'units/'+k.slice(2);if(k==='t:up')return'misc/tech';if(k==='b:supply')return'misc/supply';if(k.startsWith('r:'))return'upgrades/'+({dmg:'weapons',arm:'armor',spd:'speed'})[k.slice(-3)];return null;}
-(function loadIcons(){const keys=['t:up','b:supply'];for(const t in UD)keys.push('u:'+t);for(const c of['inf','veh','air'])for(const kd of['dmg','arm','spd'])keys.push('r:'+c+'_'+kd);
+(function loadIcons(){if(typeof Image==='undefined')return;const keys=['t:up','b:supply'];for(const t in UD)keys.push('u:'+t);for(const c of['inf','veh','air'])for(const kd of['dmg','arm','spd'])keys.push('r:'+c+'_'+kd);
  for(const k of keys){const f=iconFile(k);if(!f)continue;const tryExt=(exts)=>{if(!exts.length)return;const im=new Image(),url='assets/icons/'+f+'.'+exts[0];im.onload=()=>{WIMG[k]=url;wSig='';};im.onerror=()=>tryExt(exts.slice(1));im.src=url;};tryExt(['svg','png']);}})();
 function wheelHide(){if(wR.style.display!=='none'&&wR.style.display!=='')wR.style.display='none';}
 function wheelDraw(it,w){const o=it[w.i];if(!o)return;const sig=it.map(x=>x.k+x.off+x.lock+x.st+(x.sub)).join()+w.i+(selB.queue?selB.queue.length+':'+Math.floor((selB.qp||0)):'')+tech.p+res.p.s;
