@@ -1,7 +1,7 @@
 /* ---------- state ---------- */
 let uid=0,time=0,state='play',units=[],buildings=[],fx=[];
 const res={p:{s:400,w:30},e:{s:400,w:30},r:{s:400,w:30}};
-let sel=[],selB=null,placing=null,boxMode=false,panelSig='',lastTap={t:0,type:''},lastAlert=-99,lastAlertPos=null;
+let sel=[],selB=null,selSlot=null,placing=null,boxMode=false,panelSig='',lastTap={t:0,type:''},lastAlert=-99,lastAlertPos=null;
 const orb={cd:20,hcd:30,mode:false};
 const slots={p:[],e:[],r:[]},tech={p:1,e:1,r:1},SL=[3,5,6,7],TC=[null,[300,50,30],[550,110,45],[850,170,60]];
 const TECH={marine:1,hog:1,rocket:2,tank:2,sniper:3,mortar:3,gunship:3,reactor:1,supply:1,barracks:1,depot:1,airpad:2};

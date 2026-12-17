@@ -1,6 +1,6 @@
 /* ---------- selection / commands ---------- */
 function setSel(us,b){for(const u of sel)if(u.ring)u.ring.visible=false;if(selB&&selB.ring)selB.ring.visible=false;
- sel=us||[];selB=b||null;for(const u of sel)u.ring.visible=true;if(selB)selB.ring.visible=true;placing=null;orb.mode=false;panelSig='';}
+ sel=us||[];selB=b||null;selSlot=null;for(const u of sel)u.ring.visible=true;if(selB)selB.ring.visible=true;placing=null;orb.mode=false;panelSig='';}
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
 function ground(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);const p=new T.Vector3();return ray.ray.intersectPlane(plane,p)?p:null;}
 function pickEnt(gp,sx,sy){let best=null,bd=1e9;
@@ -16,6 +16,10 @@ function command(gp,ent){
  const n=sel.length,cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
  sel.forEach((u,i)=>{u.order={t:'move',pos:{x:clamp(gp.x+((i%cols)-(cols-1)/2)*2.6,-MAP+2,MAP-2),z:clamp(gp.z+(Math.floor(i/cols)-(rows-1)/2)*2.6,-MAP+2,MAP-2)}};});
  marker(gp.x,gp.z,0x7dff9a);}
+function slotAt(gp){let best=null,bd=5;for(const s of slots.p){if(s.taken)continue;const d=Math.hypot(s.x-gp.x,s.z-gp.z);if(d<bd){bd=d;best=s;}}return best;}
+const slotOpen=s=>s.i<SL[tech.p-1],slotNeed=s=>{for(let t=1;t<=4;t++)if(s.i<SL[t-1])return t;return 4;};
+function buildAt(s,t){if(!s||s.taken||!slotOpen(s)){toast('That pad is not available');return;}const c=BD[t].cost;if(res.p.s<c){toast('Not enough supplies');return;}
+ res.p.s-=c;const b=addBuilding('p',t,s.x,s.z);s.taken=b;b.slot=s;setSel([],null);}
 function placeAt(gp){let best=null,bd=1e9;
  for(const s of slots.p){if(s.taken||s.i>=SL[tech.p-1])continue;const d=Math.hypot(s.x-gp.x,s.z-gp.z);if(d<bd){bd=d;best=s;}}
  if(!best||bd>7){toast('Tap a glowing slot');return;}
@@ -32,6 +36,7 @@ function tap(x,y,btn){
   if(ent.kind==='u'){if(lastTap.type===ent.type&&now-lastTap.t<400){setSel(units.filter(u=>u.team==='p'&&!u.dead&&u.type===ent.type&&onScreen(u)));lastTap={t:0,type:''};return;}
    lastTap={t:now,type:ent.type};setSel([ent]);}
   else setSel([],ent);return;}
+ if(!ent){const s=slotAt(gp);if(s){if(slotOpen(s)){setSel([],null);selSlot=s;panelSig='';return;}if(!sel.length){toast('Locked. Upgrade your Command Base to Tech '+slotNeed(s)+'.');return;}}}
  if(sel.length){command(gp,ent);return;}
  setSel([],null);}
 function boxSelect(x0,y0,x1,y1){const l=Math.min(x0,x1),r=Math.max(x0,x1),t=Math.min(y0,y1),b=Math.max(y0,y1);const out=[];
@@ -105,12 +110,12 @@ function buildPanel(){const box=$('pbtns');box.innerHTML='';
  if(orb.mode){box.appendChild(cbtn('Cancel','Esc','cancel',()=>{orb.mode=false;panelSig='';}));return;}
  if(placing){box.appendChild(cbtn('Cancel','Stop placing','cancel',()=>{placing=null;panelSig='';}));return;}
  if(selB&&selB.team==='p'&&selB.built){
-  if(selB.type==='base')for(const t of['reactor','supply','barracks','depot','airpad'])box.appendChild(lockBtn(cbtn(BD[t].name,BD[t].cost+' supplies. '+BD[t].d,'b:'+t,()=>{if(res.p.s<BD[t].cost){toast('Not enough supplies');return;}if(!slots.p.some(s=>!s.taken&&s.i<SL[tech.p-1])){toast(tech.p<4?'No free slots. Upgrade your base for more.':'No free slots');return;}placing=t;panelSig='';}),BD[t].tech));
   if(selB.type==='base'){const n=tech.p+1;if(n<=4){const c=TC[n-1],bt=cbtn('Tech '+n,selB.techUp?'Upgrading '+Math.floor(selB.techUp.t/selB.techUp.dur*100)+'%':c[0]+' supplies + '+c[1]+' power','t:up',()=>startTech(selB));box.appendChild(bt);}box.appendChild(lockBtn(cbtn(FAC.p.n.hero,costTxt(UD.hero)+'. Only one','u:hero',()=>queueUnit(selB,'hero')),2));}
   else if(selB.type==='barracks')for(const t of['marine','rocket','sniper'])box.appendChild(lockBtn(cbtn(FAC.p.n[t],costTxt(UD[t]),'u:'+t,()=>queueUnit(selB,t)),UD[t].tech));
   else if(selB.type==='depot')for(const t of['hog','tank','rtruck','hunter','heavy','mortar'])box.appendChild(lockBtn(cbtn(FAC.p.n[t],costTxt(UD[t]),'u:'+t,()=>queueUnit(selB,t)),UD[t].tech));
   else if(selB.type==='airpad')for(const t of['heli','gunship','bomber'])box.appendChild(lockBtn(cbtn(FAC.p.n[t],costTxt(UD[t]),'u:'+t,()=>queueUnit(selB,t)),UD[t].tech));
   if(selB.type==='barracks'||selB.type==='depot'||selB.type==='airpad'){const cls=selB.type==='barracks'?'inf':selB.type==='depot'?'veh':'air';for(const k of['dmg','arm','spd'])box.appendChild(upBtn(cls,k));}}
+ else if(selSlot){for(const t of['reactor','supply','barracks','depot','airpad']){const s=selSlot;box.appendChild(lockBtn(cbtn(BD[t].name,BD[t].cost+' supplies. '+BD[t].d,'b:'+t,()=>buildAt(s,t)),BD[t].tech));}}
  else if(sel.length){const seen=new Set();
   for(const u of sel){if(seen.has(u.type)||!ABIL[u.type])continue;seen.add(u.type);const A=ABIL[u.type],ty=u.type;
    box.appendChild(cbtn(A.n,ABD[A.k],'a:'+ty,()=>{let n=0;for(const x of sel)if(x.type===ty&&useAbility(x))n++;if(!n)toast(A.k==='nade'?'No enemy in range':'Recharging');}));}
@@ -119,18 +124,19 @@ function buildPanel(){const box=$('pbtns');box.innerHTML='';
   box.appendChild(cbtn('Deselect','Clear selection','desel',()=>setSel([],null)));}}
 function updPanel(){
  updStrip();
- const sig=(selB?selB.id+':'+selB.built+':'+tech.p+(selB.techUp?'u':''):'')+'|'+(sel.length?'U'+[...new Set(sel.map(u=>u.type))].sort().join():'')+'|'+(placing||'')+'|'+orb.mode;
+ const sig=(selB?selB.id+':'+selB.built+':'+tech.p+(selB.techUp?'u':''):'')+'|'+(sel.length?'U'+[...new Set(sel.map(u=>u.type))].sort().join():'')+'|'+(selSlot?selSlot.i+':'+tech.p:'')+'|'+(placing||'')+'|'+orb.mode;
  if(sig!==panelSig){panelSig=sig;buildPanel();}
  let info='';
  if(orb.mode)info=orb.mode==='heal'?'Tap the map to heal your units there.':'Tap the map to call the Orbital Strike.';
  else if(placing)info='Tap a glowing slot to build a '+BD[placing].name+'.';
+ else if(selSlot)info='Build pad '+(selSlot.i+1)+'. Pick a building.';
  else if(selB){const b=selB;info=(b.team==='p'?'':FAC[b.team].name+' ')+BD[b.type].name+'  HP '+Math.max(0,Math.ceil(b.hp))+'/'+b.maxhp;
   if(!b.built)info+='  Building '+Math.floor(b.prog*100)+'%';
   else if(b.queue.length)info+='  Training '+FAC.p.n[b.queue[0]]+' '+Math.floor(b.qp/UD[b.queue[0]].t*100)+'%'+(b.queue.length>1?' (+'+(b.queue.length-1)+' queued)':'');
-  else if(b.type==='base')info+='  Pick a building, then tap a slot';if(b.research)info+='  Researching '+upName(b.research.key)+' '+Math.floor(b.research.t/b.research.dur*100)+'%';}
+  else if(b.type==='base')info+='  Upgrade to unlock more pads';if(b.research)info+='  Researching '+upName(b.research.key)+' '+Math.floor(b.research.t/b.research.dur*100)+'%';}
  else if(sel.length){const c={};let hp=0,mx=0;for(const u of sel){c[u.type]=(c[u.type]||0)+1;hp+=u.hp;mx+=u.maxhp;}
   info=Object.keys(c).map(k=>FAC.p.n[k]+' x'+c[k]).join(', ')+'  HP '+Math.floor(hp/mx*100)+'%';const men=sel.reduce((n,u)=>n+(u.sol?u.sol.filter(x=>x.alive).length:0),0);if(men)info+='  ('+men+' men)';}
- if(!orb.mode&&!placing)info=(selB&&selB.team==='p'&&selB.built&&selB.type==='base')?'Pick a building, then tap a glowing slot.':'';$('pinfo').textContent=info;
+ if(!orb.mode&&!placing)info=selSlot?info:(selB&&selB.team==='p'&&selB.built&&selB.type==='base')?'Upgrade the base to unlock more pads. Tap a pad to build.':'';$('pinfo').textContent=info;
  for(const b of $('pbtns').querySelectorAll('button')){const k=b.dataset.k||'';let ok=true;
   if(k.startsWith('b:'))ok=res.p.s>=BD[k.slice(2)].cost;
   else if(k.startsWith('u:')){const D=UD[k.slice(2)];ok=res.p.s>=D.cost&&res.p.w>=D.pw&&popUsed('p')+D.pop<=popCap('p');}

@@ -109,7 +109,7 @@ function update(dt){
   if(sh){e.bar.position.set(e.pos.x,e.h+1.4,e.pos.z);e.bar.quaternion.copy(camera.quaternion);const r=clamp(e.hp/e.maxhp,0,1),fg=e.bar.userData.fg;fg.scale.x=Math.max(.001,r);fg.position.x=-(1-r)*e.bar.userData.w/2;}};
  for(const u of units)showB(u);for(const b of buildings)showB(b);
  const pulse=.35+.2*Math.sin(time*6+performance.now()*.006);
- for(const s of slots.p){s.ring.visible=!s.taken&&s.i<SL[tech.p-1];s.ring.material.opacity=placing?.45+pulse*.6:.18;}
+ for(const s of slots.p){s.ring.visible=!s.taken&&s.i<SL[tech.p-1];s.ring.material.opacity=s===selSlot?.55+pulse*.8:placing?.45+pulse*.6:.3;s.ring.scale.setScalar(s===selSlot?1.25:1);}
  updPads();setCam();
  uiT-=dt;if(uiT<=0){uiT=.2;updHud();updPanel();}
  mmT-=dt;if(mmT<=0){mmT=.12;drawMM();}}
