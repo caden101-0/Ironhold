@@ -99,6 +99,21 @@ function ironBld(kind,g,C){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel
   for(let i=0;i<6;i++)H.push(DD(SS(.1,0xffd36b,-4.5+i*1.8,.6,5.05)),DD(SS(.1,0xffd36b,-4.5+i*1.8,.6,-5.05)));}
  hiDetail(g,H,g);kPal=0;}
 
+function vaeUnit(kind,g,tg){const V=VP,H=[],U=[];
+ if(kind==='mortar'){
+  for(let i=0;i<5;i++)H.push(DD(SN(.14,.7,V.bone,0,2.9,-1.6+i*.5,4)));
+  for(const sx of[-1,1]){H.push(SB(.9,.12,1.2,V.plate,sx*.8,2.62,-.2,{rz:sx*.25,k:2}),DD(SB(.06,.06,1.6,V.gr,sx*1.85,2.1,.2,{rz:sx*.3})),SB(.7,.1,.7,V.plate,sx*2.2,.08,-1.2,{k:2}),SB(.7,.1,.7,V.plate,sx*2.2,.08,1.2,{k:2}),
+    DD(SN(.1,.5,V.bone,sx*1.4,1.5,-1.2,4,{rz:-sx*.9})),DD(SN(.1,.5,V.bone,sx*1.4,1.5,1.2,4,{rz:-sx*.9})),SS(.28,V.chit,sx*1.7,1.65,-1.2),SS(.28,V.chit,sx*1.7,1.65,1.2));}
+  for(const t of[-.6,.4,1.2]){const r=.41-.088*t+.09;U.push(SC(r,r,.14,V.chit,0,1.3+.76*t,.9+.64*t,10,{rx:.7}));}
+  for(const sx of[-1,1])U.push(DD(SN(.07,.45,V.bone,sx*.3,2.59+.15,1.99+.12,4,{rx:.7})));
+  U.push(DD(SN(.07,.45,V.bone,0,2.93,1.88,4,{rx:.7})),DD(SN(.07,.45,V.bone,0,2.63,2.35,4,{rx:.7})),SB(.9,.14,.8,V.plate,0,.7,-.2,{k:2}),DD(SS(.12,V.gl,0,.3,.6)));}
+ if(kind==='gunship'){
+  for(let i=0;i<4;i++)H.push(SB(1.0-i*.1,.1,.8,V.plate,0,[.66,.74,.7,.58][i],[2.2,-.5,-1.6,-2.7][i],{k:2}),DD(SN(.12,.6,V.bone,0,.95-i*.05,-2.4+i*.5,4)));
+  for(const sx of[-1,1]){for(let i=0;i<3;i++)H.push(DD(SN(.1,.5,V.bone,sx*(2.0+i*.8),.55-.15*i,-.5,4)),SB(.7,.08,.5,V.plate,sx*(1.9+i*.8),.5-.15*i,-.5,{k:2}));
+   H.push(DD(SB(2.4,.05,.05,V.gr,sx*2.4,.1,-.3)),SC(.3,.3,.1,V.chit,sx*.8,-.1,2.0,6,{rx:HP}),DD(SS(.1,V.gl,sx*.8,-.1,4.05)),SB(.1,.7,1.0,V.plate,sx*.5,.3,-3.7,{rz:sx*.3,k:2}),DD(SS(.14,V.gl,sx*.35,.35,2.7)));}
+  H.push(SB(1.4,.12,2.4,V.plate,0,-.62,.3,{k:2}));}
+ if(H.length)hiDetail(g,H,g);if(U.length&&tg)hiDetail(g,U,tg);kPal=0;}
+
 function infModel(type,f){
  const g=new T.Group(),P=f!=='e',C=FAC[f],R=type==='rocket';
  const arm=P?(R?0x6b6f55:0x56604a):(R?0x5a2f8a:0x7a4cb0),dk=P?0x2b2f2a:0x24143a;
@@ -361,6 +376,7 @@ function mortarModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.whee
   cn(g,.4,1,C.col,0,2.6,-1.3,5);
   tg.position.set(0,2.4,.3);sp(tg,.75,0x7a4cb0,0,0,0);cy(tg,.26,.56,3.4,0x2a1a40,0,1.3,.9,8,.7);gl(tg,new T.SphereGeometry(.42,8,6),0x6dffb0,0,2.8,1.65);}
  g.add(tg);g.userData.turret=tg;
+ if(f==='e')vaeUnit('mortar',g,tg);
  if(f==='p'){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,col=C.col,H=[],U=[];
   for(const sx of[-1,1]){H.push(SB(.12,.6,3.9,plate,sx*2.05,1.0,0,HK),SB(.13,.15,3.9,col,sx*2.06,1.2,0),DD(SB(.2,.2,.9,dk,sx*1.5,.9,-2.2)),SB(.7,.08,.7,steel,sx*1.5,.4,-2.3),
     DD(SC(.16,.16,.9,steel,sx*1.0,1.8,-1.3,8,{rx:HP})),DD(SC(.16,.16,.9,steel,sx*1.0,2.1,-1.3,8,{rx:HP})),DD(SB(.3,.15,.1,0xfff0c0,sx*.9,1.45,1.82)),DD(SB(.5,.3,.05,dk,sx*1.7,.5,1.8)));
@@ -380,7 +396,7 @@ function gunshipModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.rot
   for(const sx of[-1,1]){cn(g,.9,3.2,0x4b2370,sx*2.9,0,-.5,4,0,0,-sx*HP);cn(g,.25,2.2,0x7a4cb0,sx*.8,-.1,2.9,5,HP);bx(g,.3,.15,1,C.col,sx*1.6,.4,-.4);}
   gl(g,new T.SphereGeometry(.55,8,6),0x33f0ff,0,.3,.9);
   const rg=gl(g,new T.TorusGeometry(1.1,.14,6,16),0x6dffb0,0,-.35,0,HP);rg.userData.sp=12;g.userData.rotors.push(rg);}
- if(f==='p')ironAir('gunship',g);return g;}
+ if(f==='p')ironAir('gunship',g);if(f==='e')vaeUnit('gunship',g);return g;}
 function retint(g){g.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial||m.userData.paint||m.vertexColors||m.emissiveIntensity>0&&m.emissive.getHex())return;const c=m.color,r=c.r*255,gr=c.g*255,b=c.b*255;
   if(gr>=r&&gr>b+5){o.material=mat(((Math.min(255,r*1.5+10)|0)<<16)|((Math.min(255,gr*1.08)|0)<<8)|(b*.75|0));}});return g;}
 const GLBMOD={};
