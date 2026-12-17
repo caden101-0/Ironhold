@@ -64,6 +64,41 @@ function ironAir(kind,g,tg){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,stee
   H.push(SC(.18,.18,.8,plate,0,-.8,2.2,8,{rx:HP}),SS(.3,plate,0,-.5,3.0),DD(SS(.12,gl2,0,-.5,3.25)),SB(2.2,.1,.5,plate,0,.7,1.0,{rx:-.1,k:1}));}
  if(H.length)hiDetail(g,H,g);if(U.length&&tg)hiDetail(g,U,tg);kPal=0;}
 
+function ironBld(kind,g,C){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,tan=0x8a7d5a,col=C.col,warn=0xd9a82a,gl2=0x8fe3ff,H=[];
+ if(kind==='base'){
+  H.push(SB(3.2,2.8,.3,dk,0,2.0,3.6),SB(3.6,.3,.4,steel,0,3.55,3.6),DD(SB(3.2,.2,.05,warn,0,.8,3.78)),DD(SB(.06,2.4,.05,steel,0,2.0,3.78)),
+   SB(7.4,.3,7.4,steel,0,5.65,0),SB(5.4,.25,5.4,plate,0,8.05,0),DD(SC(.9,.9,.12,steel,-1.5,8.35,1.5,12,{rx:-.6})),DD(SC(.08,.08,.8,dk,-1.5,8.15,1.5,6)),
+   SB(7.05,.35,.05,col,0,1.4,3.52),SB(.05,.35,7.05,col,3.52,1.4,0),SB(.05,.35,7.05,col,-3.52,1.4,0));
+  for(const sx of[-1,1]){H.push(SB(2.2,2.2,.15,plate,sx*2.5,2.4,3.57,HK),SB(.15,2.2,2.4,plate,sx*3.57,2.4,1.8,HK),SB(.15,2.2,2.4,plate,sx*3.57,2.4,-1.8,HK),DD(SB(.9,.22,.05,gl2,sx*2.5,4.6,3.53)),DD(SB(.05,.22,.9,gl2,sx*3.53,4.6,1.8)),DD(SB(.05,.22,.9,gl2,sx*3.53,4.6,-1.8)),
+    DD(SB(.5,.3,.3,0xfff0c0,sx*3.6,6.1,3.6)),DD(SC(.08,.08,.6,dk,sx*3.6,5.8,3.6,6)),DD(SB(.6,.35,.6,dk,sx*1.6,8.25,-1.9)));}
+  for(let i=0;i<5;i++)H.push(DD(SB(1.4,.7,.5,plate,-4+i*2,.95,6.3,HK)),DD(SB(1.0,.06,.06,warn,-4+i*2,1.2,6.56)));}
+ if(kind==='reactor'){
+  H.push(SC(3.1,3.1,.06,warn,0,.53,0,12),SC(1.2,1.0,.5,plate,0,4.65,0,10),SC(1.75,1.75,.12,steel,0,1.0,0,10),SC(1.75,1.75,.12,steel,0,3.4,0,10),DD(SS(.2,0xff6a20,0,5.0,0)),DD(SB(1.2,1.0,.8,olive,0,.9,2.6)),DD(SB(1.0,.06,.05,warn,0,1.3,3.02)));
+  for(let i=0;i<4;i++){const a=i*HP,b=a+Math.PI/4;H.push(DD(SC(.12,.12,3.2,steel,Math.cos(b)*2.6,1.9,Math.sin(b)*2.6,6)),SB(.14,2.6,1.1,plate,Math.cos(b)*2.0,1.9,Math.sin(b)*2.0,{ry:-b,k:1}),DD(SB(.3,.3,1.4,steel,Math.cos(b)*2.8,.5,Math.sin(b)*2.8,{ry:-b})));}}
+ if(kind==='supply'){
+  for(const[x,z,w,d]of[[-1.8,-1.5,2,2],[1.6,-1.2,2,2],[-.4,1.7,2.2,1.8]]){H.push(DD(SB(w+.05,1.5,.05,dk,x,1.2,z+d/2+.03)),SB(w+.1,.1,d+.1,steel,x,.45,z),SB(w+.1,.1,d+.1,steel,x,1.98,z));
+   for(let i=-2;i<=2;i++)H.push(DD(SB(.05,1.4,.05,dk,x+i*.38,1.2,z-d/2-.03)),DD(SB(.05,1.4,.05,dk,x+i*.38,1.2,z+d/2+.03)));}
+  H.push(SB(.2,.03,6.6,warn,3.2,.42,0),SB(.2,.03,6.6,warn,-3.2,.42,0),SC(.12,.12,2.2,steel,-3.0,1.5,-2.6,6),SC(.12,.12,2.2,steel,-.6,1.5,-2.6,6),SB(2.8,.2,.3,col,-1.8,2.7,-2.6),DD(SB(.2,.5,.2,dk,-1.8,2.3,-2.6)),
+   DD(SB(1.2,.15,1.2,tan,2.6,.5,.2)),DD(SB(1.0,.5,1.0,olive,2.6,.82,.2)));
+  for(let i=0;i<3;i++)H.push(DD(SC(.35,.35,.7,olive,-2.9+i*.7,.75,2.8,8)));}
+ if(kind==='barracks'){
+  H.push(SB(3.0,.25,.3,steel,0,2.75,3.1),SB(2.6,.2,.05,warn,0,.5,3.17),DD(SB(.05,2.2,.05,steel,0,1.4,3.17)),DD(SB(1.2,.5,1.2,dk,2,4.05,0)),DD(SB(1.2,.5,1.2,dk,-2,4.05,0)),DD(SC(.04,.04,2.2,dk,3.2,4.7,-1.8,4)));
+  for(const sx of[-1,1]){H.push(DD(SB(.7,.5,.05,gl2,sx*2.5,2.0,3.03)),DD(SB(.7,.5,.05,gl2,sx*3.4,2.0,3.03)),SB(.3,3.4,.3,plate,sx*3.9,1.9,2.9),SB(.3,3.4,.3,plate,sx*3.9,1.9,-2.9),DD(SB(.3,.25,.3,0xfff0c0,sx*3.9,3.5,3.1)));
+   for(let i=0;i<3;i++)H.push(SB(.9,.45,.5,tan,sx*(1.8+i*.9),.22,4.2,HK));}}
+ if(kind==='depot'){
+  H.push(SB(6.0,.4,.3,steel,0,3.6,4.15),SB(.4,3.6,.35,steel,-2.95,1.9,4.15),SB(.4,3.6,.35,steel,2.95,1.9,4.15),SB(5.5,.25,.06,warn,0,.45,4.15),SB(.2,.3,7.6,steel,-1,4.8,0),SB(.2,.3,7.6,steel,1,4.8,0),SB(2.4,.3,.5,col,0,5.05,.5),
+   DD(SC(.5,.5,.2,dk,3.6,7.0,-2.5,8)),DD(SC(.5,.5,.2,dk,2.6,6.6,-2.5,8)));
+  for(let i=0;i<5;i++)H.push(DD(SB(5.3,.05,.06,steel,0,.9+i*.55,4.17)));
+  for(const sx of[-1,1])H.push(DD(SB(1.6,.15,1.2,gl2,sx*2.5,4.72,0)),DD(SB(.05,.6,2.0,dk,sx*5.03,2.6,0)),DD(SB(.05,.6,2.0,dk,sx*5.03,2.6,-2.4)));
+  for(let i=0;i<3;i++)H.push(DD(SC(.55,.55,.3,dk,4.5,.35+i*.3,4.8,10)));
+  H.push(DD(SC(.35,.35,.8,olive,-4.4,.6,4.6,8)),DD(SC(.35,.35,.8,olive,-3.7,.6,4.7,8)));}
+ if(kind==='airpad'){
+  H.push(SC(3.8,3.8,.03,0xdddddd,0,.515,0,24),SC(3.5,3.5,.03,dk,0,.53,0,24),SB(10,.04,.3,warn,0,.52,4.8),SB(10,.04,.3,warn,0,.52,-4.8),SB(.3,.04,10,warn,4.8,.52,0),SB(.3,.04,10,warn,-4.8,.52,0),
+   SB(2.6,.5,.05,gl2,-3.6,6.1,-2.07),SB(.05,.5,2.6,gl2,-2.07,6.1,-3.6),SC(.8,.8,.1,steel,-3.6,7.4,-3.6,12,{rx:-.7}),SC(.06,.06,.8,dk,-3.6,7.05,-3.6,6),
+   DD(SC(.5,.5,1.0,olive,4.4,.9,-.5,8)),DD(SC(.5,.5,1.0,olive,4.4,.9,.7,8)),DD(SC(.03,.03,2,steel,4.5,1.5,-4.5,5)),DD(SB(.3,.05,.7,warn,4.5,2.5,-4.2)));
+  for(let i=0;i<6;i++)H.push(DD(SS(.1,0xffd36b,-4.5+i*1.8,.6,5.05)),DD(SS(.1,0xffd36b,-4.5+i*1.8,.6,-5.05)));}
+ hiDetail(g,H,g);kPal=0;}
+
 function infModel(type,f){
  const g=new T.Group(),P=f!=='e',C=FAC[f],R=type==='rocket';
  const arm=P?(R?0x6b6f55:0x56604a):(R?0x5a2f8a:0x7a4cb0),dk=P?0x2b2f2a:0x24143a;
@@ -390,5 +425,6 @@ function bldModel(type,f){
    cy(g,.4,.4,2.4,0x555555,3.6,5.8,-2.5,8);cy(g,.4,.4,2,0x555555,2.6,5.6,-2.5,8);}
   else{cy(g,5,5.6,3.6,arm,0,1.8,0,8);cn(g,5,3,0x7a4cb0,0,5.1,0,8);gl(g,new T.BoxGeometry(3.4,2.4,.2),glw,0,1.4,4.9);for(let i=0;i<4;i++){const a=i*HP+.7;cn(g,.5,3,C.col,Math.cos(a)*5,4,Math.sin(a)*5,5);}}
  }
+ if(f==='p')ironBld(type,g,C);
  return g;}
 
