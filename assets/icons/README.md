@@ -9,3 +9,4 @@ falls back to its built-in placeholder.
 - `misc/` - tech (base upgrade), supply (supply pad), reinforce, veteran
 
 The mapping from game item to file is `iconFile()` in `js/09-controller.js`.
+- `buildings/` - base, reactor, barracks, depot, airpad (supply pad uses `misc/supply`)
