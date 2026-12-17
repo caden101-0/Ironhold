@@ -186,7 +186,7 @@ function updHud(){
  setH('rT','<div><small>TIME</small><b>'+fmt(time)+'</b></div>');}
 const mmc=mm.getContext('2d');
 function drawMM(){const k=150/(MAP*2),X=x=>(x+MAP)*k;mmc.fillStyle='#2b3b2c';mmc.fillRect(0,0,150,150);mmc.drawImage(mmF,0,0,150,150);
- for(const n of nodes){if(!n.g.visible)continue;mmc.fillStyle=n.owner?MMC[n.owner]:'#cfd6dd';mmc.beginPath();mmc.arc(X(n.x),X(n.z),3.2,0,6.3);mmc.fill();}
+ for(const n of nodes){if(!n.g.visible)continue;mmc.fillStyle=n.owner?MMC[n.owner]:'#cfd6dd';const mx=X(n.x),my=X(n.z),k=n.kind;mmc.beginPath();if(k==='depot'){mmc.rect(mx-3,my-3,6,6);}else if(k==='relay'){mmc.moveTo(mx,my-4);mmc.lineTo(mx+3.6,my+3);mmc.lineTo(mx-3.6,my+3);mmc.closePath();}else if(k==='salvage'){mmc.moveTo(mx,my-4);mmc.lineTo(mx+3.5,my);mmc.lineTo(mx,my+4);mmc.lineTo(mx-3.5,my);mmc.closePath();}else if(k==='beacon'){for(let i=0;i<10;i++){const a=i*Math.PI/5-HP,r=i%2?2:4.6;mmc.lineTo(mx+Math.cos(a)*r,my+Math.sin(a)*r);}mmc.closePath();}else if(k==='camp'){mmc.rect(mx-3.5,my-1.2,7,2.4);mmc.rect(mx-1.2,my-3.5,2.4,7);}else{mmc.arc(mx,my,3.2,0,6.3);}mmc.fill();if(k==='radar'){mmc.strokeStyle=mmc.fillStyle;mmc.beginPath();mmc.arc(mx,my,5,0,6.3);mmc.stroke();}}
  for(const b of buildings){if(b.dead||(b.team!=='p'&&!b.vis))continue;mmc.fillStyle=MMC[b.team];const s=b.type==='base'?9:5;mmc.fillRect(X(b.pos.x)-s/2,X(b.pos.z)-s/2,s,s);}
  for(const u of units){if(u.dead||(u.team!=='p'&&!u.vis))continue;mmc.fillStyle=u.team==='p'?(u.ring.visible?'#7dff9a':'#8fd0ff'):u.team==='e'?'#e08fff':'#ffb060';mmc.fillRect(X(u.pos.x)-1.5,X(u.pos.z)-1.5,3,3);}
  mmc.strokeStyle='#fff';mmc.lineWidth=1;mmc.strokeRect(X(cam.x)-26*cam.zoom*k,X(cam.z)-18*cam.zoom*k,52*cam.zoom*k,36*cam.zoom*k);}

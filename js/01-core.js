@@ -25,7 +25,7 @@ const BD={
  barracks:{hp:600,r:4.5,cost:150,t:10,h:5,name:'Barracks',d:'Infantry'},
  depot:{hp:700,r:5,cost:200,t:12,h:6,name:'Vehicle Depot',d:'Vehicles'},
  airpad:{hp:650,r:5,cost:250,t:12,h:5,name:'Air Pad',d:'Air units'}};
-const BP={p:{x:-84,z:84},e:{x:84,z:-84},r:{x:-84,z:-84}},NP=[[0,0],[-60,-60],[60,60],[-50,50],[50,-50]];
+const BP={p:{x:-84,z:84},e:{x:84,z:-84},r:{x:-84,z:-84}},NP=[[0,0],[-60,-60],[60,60],[-50,50],[50,-50],[0,100],[0,-100],[-105,0],[105,0],[100,45],[-100,-45]],NK=['beacon','relay','relay','depot','depot','salvage','salvage','radar','radar','camp','camp'],NKN={depot:'Supply Depot',relay:'Power Relay',salvage:'Salvage Cache',radar:'Radar Tower',beacon:'Orbital Beacon',camp:'Rebel Camp'};
 const UP={dmg:{n:'Weapons',d:'+20% damage'},arm:{n:'Armor',d:'-15% damage taken'},spd:{n:'Speed',d:'+10% speed'},c:[[150,20],[300,50]],t:[15,25]};
 const ups={p:{},e:{},r:{}},pend={p:{},e:{},r:{}};
 const lvl=(team,cls,k)=>ups[team][cls+'_'+k]||0;

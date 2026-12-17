@@ -36,9 +36,9 @@ function addBuilding(team,type,x,z,instant){const D=BD[type];const g=bldModel(ty
  if(!instant)g.scale.y=.2;attach(b);buildings.push(b);return b;}
 
 const countBuilt=(team,t)=>buildings.reduce((n,b)=>n+(b.team===team&&b.type===t&&b.built&&!b.dead?1:0),0);
-const popUsed=team=>units.reduce((n,u)=>n+(u.team===team&&!u.dead?UD[u.type].pop:0),0)+buildings.reduce((n,b)=>n+(b.team===team?b.queue.reduce((m,t)=>m+UD[t].pop,0):0),0);
+const popUsed=team=>units.reduce((n,u)=>n+(u.team===team&&!u.dead&&!u.guard?UD[u.type].pop:0),0)+buildings.reduce((n,b)=>n+(b.team===team?b.queue.reduce((m,t)=>m+UD[t].pop,0):0),0);
 const popCap=team=>Math.min(120,30+10*countBuilt(team,'reactor'));
-const sRate=team=>2+4*countBuilt(team,'supply')+2.5*nodeCount(team),wRate=team=>.3+1.2*countBuilt(team,'reactor');
+const sRate=team=>2+4*countBuilt(team,'supply')+nodeSup(team),wRate=team=>.3+1.2*countBuilt(team,'reactor')+.8*ownedKind(team,'relay');
 
 /* ---------- fx ---------- */
 function addFx(m,life,op,kind,r,onEnd){scene.add(m);fx.push({m,life,max:life,op,kind,r,onEnd});}
@@ -160,6 +160,7 @@ function updUnit(u,dt){
  const D=UD[u.type];u.cd-=dt;if(u.abCd>0)u.abCd-=dt;if(D.hero&&u.sol){const x=u.sol[0];if(x.alive&&x.hp<x.maxhp){x.hp=Math.min(x.maxhp,x.hp+5*dt);u.hp=x.hp;}}if(u.buff)for(const k in u.buff)if(u.buff[k]>0)u.buff[k]-=dt;if(u.kvx||u.kvz){u.pos.x+=u.kvx*dt;u.pos.z+=u.kvz*dt;const dk=Math.exp(-5*dt);u.kvx*=dk;u.kvz*=dk;}let o=u.order,tgt=null;
  if(o.t==='attack'){if(o.target.dead)u.order=o={t:'idle'};else tgt=o.target;}
  if(!tgt)tgt=findTarget(u,o.t==='move'?D.rng:D.rng*1.7);
+ if(u.guard&&!tgt&&o.t==='idle'&&Math.hypot(u.pos.x-u.home.x,u.pos.z-u.home.z)>3)u.order=o={t:'move',pos:u.home};
  let goal=null,moving=false,des=null;
  if(o.t==='move')goal=o.pos;
  else if(tgt){if(edge(u,tgt)>D.rng*.9)goal=tgt.pos;}

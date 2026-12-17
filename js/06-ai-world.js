@@ -16,7 +16,7 @@ function aiThink(tm){
   if(t){const D=UD[t];if(r.s-reserve>=D.cost&&r.w>=D.pw&&popUsed(tm)+D.pop<=popCap(tm))queueUnit(b,t);}}
  for(const b of buildings){if(b.team!==tm||!b.built||b.dead||b.research||time<150)continue;const cls=b.type==='barracks'?'inf':b.type==='depot'?'veh':b.type==='airpad'?'air':null;if(!cls)continue;
   for(const k of['dmg','arm','spd']){const key=cls+'_'+k,l=ups[tm][key]||0;if(l>=2||pend[tm][key]||(l>=1&&tech[tm]<2))continue;const c=UP.c[l];if(r.s-reserve>=c[0]+80&&r.w>=c[1]){startResearch(b,key);break;}}}
- const army=units.filter(u=>u.team===tm&&!u.dead);
+ const army=units.filter(u=>u.team===tm&&!u.dead&&!u.guard);
  if(!A.attacking&&time-A.alertT>8){const idle=army.filter(u=>u.order.t==='idle'&&u.cls!=='air');if(idle.length>=3){let bn=null,bd=1e9;for(const n of nodes){if(n.owner===tm)continue;const d=Math.hypot(n.x-BP[tm].x,n.z-BP[tm].z);if(d<bd){bd=d;bn=n;}}if(bn)for(const u of idle.slice(0,6))u.order={t:'amove',pos:{x:bn.x+(Math.random()-.5)*6,z:bn.z+(Math.random()-.5)*6}};}}
  {const eb=buildings.find(b=>b.team===tm&&b.type==='base'&&b.built&&!b.dead);if(eb&&tech[tm]>=2&&r.s>450&&r.w>=80)queueUnit(eb,'hero');}
  for(const u of army){const A=ABIL[u.type];if(A&&!(u.abCd>0)&&findTarget(u,UD[u.type].rng))useAbility(u);}
@@ -52,16 +52,34 @@ function strike(q){
 
 /* ---------- supply nodes ---------- */
 const NCOL={n:0xcfd6dd,p:0x4da3ff,e:0xc06bff,r:0xf08a2c},MMC={p:'#4da3ff',e:'#c06bff',r:'#f08a2c'};
-const nodes=NP.map(a=>{const g=new T.Group();g.position.set(a[0],0,a[1]);
+const nodes=NP.map((a,ni)=>{const kind=NK[ni],g=new T.Group();g.position.set(a[0],0,a[1]);
  const ringM=new T.MeshBasicMaterial({color:NCOL.n,transparent:true,opacity:.55,side:T.DoubleSide}),ring=new T.Mesh(new T.RingGeometry(7.4,8.6,36),ringM);ring.rotation.x=-HP;ring.position.y=.14;g.add(ring);
- const pm=new T.MeshPhongMaterial({color:NCOL.n,flatShading:true,emissive:0x222222}),pil=new T.Mesh(new T.CylinderGeometry(.9,1.3,5,6),pm);pil.position.y=2.5;g.add(pil);
- const top=new T.Mesh(new T.OctahedronGeometry(1.6),pm);top.position.y=6.3;g.add(top);scene.add(g);
- return{x:a[0],z:a[1],c:{p:0,e:0,r:0},owner:null,g,pm,ringM,top};});
-function updNodes(dt){for(const n of nodes){const pres={};for(const u of units){if(u.dead||u.cls==='air')continue;if(Math.hypot(u.pos.x-n.x,u.pos.z-n.z)<9)pres[u.team]=1;}
+ const pm=new T.MeshPhongMaterial({color:NCOL.n,flatShading:true,emissive:0x222222}),dkm=new T.MeshPhongMaterial({color:0x2a2a2a,flatShading:true});
+ const M=(geo,m,x,y,z,rx,ry,rz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o;},B=T.BoxGeometry,C=T.CylinderGeometry;
+ let top=new T.Group();top.position.y=6.3;g.add(top);
+ if(kind==='depot'){for(const[x,z,r]of[[-1.6,-1,.2],[1.7,-.6,-.3],[0,1.8,.1]]){M(new B(2.4,1.8,2.4),pm,x,.9,z,0,r);M(new B(2.5,.25,2.5),dkm,x,1.85,z,0,r);}M(new B(2.2,1.6,2.2),pm,.2,2.6,.2,0,.5);top.position.y=5.2;top.add(new T.Mesh(new T.OctahedronGeometry(1.1),pm));}
+ else if(kind==='relay'){M(new C(.5,.9,7,6),pm,0,3.5,0);for(const y of[2.6,4.4])M(new T.TorusGeometry(1.5,.18,6,14),pm,0,y,0,HP);for(const sx of[-1,1])M(new C(.15,.15,3,5),dkm,sx*1.9,1.5,0);top.position.y=7.6;top.add(new T.Mesh(new T.OctahedronGeometry(1.1),pm));}
+ else if(kind==='salvage'){for(const[x,y,z,w,r]of[[-1.2,.6,-.8,2,.3],[1.4,.5,.6,1.7,-.4],[0,1.5,0,1.8,.8],[-.4,.5,1.8,1.4,.1],[1,1.3,-1.4,1.3,-.7]])M(new B(w,w*.7,w),pm,x,y,z,r*.5,r,r*.3);M(new C(.08,.08,4,4),dkm,2.2,2,-1.8);M(new B(1.4,.8,.05),pm,2.9,3.6,-1.8);top.position.y=4.6;top.add(new T.Mesh(new T.OctahedronGeometry(.9),pm));}
+ else if(kind==='radar'){M(new C(.3,.6,5,6),pm,0,2.5,0);M(new B(2.4,.5,2.4),dkm,0,.25,0);top.position.y=5.6;const dish=new T.Mesh(new C(2.6,.4,.3,14),pm);dish.rotation.x=-.8;top.add(dish);const arm=new T.Mesh(new C(.08,.08,1.8,4),dkm);arm.position.set(0,.5,.7);arm.rotation.x=-.8;top.add(arm);}
+ else if(kind==='beacon'){M(new C(.7,1.6,9,6),pm,0,4.5,0);for(const y of[1.5,3.5])M(new C(1.9-y*.25,1.9-y*.25,.35,6),dkm,0,y,0);top.position.y=11;top.add(new T.Mesh(new T.OctahedronGeometry(1.6),pm));const rg=new T.Mesh(new T.TorusGeometry(2.4,.2,6,18),pm);rg.rotation.x=HP;top.add(rg);}
+ else{for(let i=0;i<12;i++){const a=i/12*Math.PI*2;if(Math.abs(Math.abs(a-Math.PI)-Math.PI)<.2)continue;M(new T.ConeGeometry(.5,3.6,5),pm,Math.cos(a)*6.2,1.8,Math.sin(a)*6.2);}M(new T.ConeGeometry(2.2,3,6),dkm,-1,1.5,-1);M(new C(.08,.08,6,4),dkm,1.5,3,1.5);M(new B(1.6,1,.06),pm,2.3,5.4,1.5);top.position.y=7;top.add(new T.Mesh(new T.OctahedronGeometry(1),pm));}
+ scene.add(g);
+ return{x:a[0],z:a[1],kind,c:{p:0,e:0,r:0},owner:null,g,pm,ringM,top,claimed:false};});
+const nodeSupK={depot:4,relay:1.5,salvage:1,radar:1,beacon:1.5,camp:2},ownedKind=(t,k)=>nodes.filter(n=>n.owner===t&&n.kind===k).length,nodeSup=t=>nodes.reduce((s,n)=>s+(n.owner===t?nodeSupK[n.kind]:0),0);
+function spawnCamps(){for(const n of nodes){if(n.kind!=='camp')continue;n.claimed=false;for(const[t,dx,dz]of[['marine',-3,-2],['marine',3,-2],['rocket',0,3],['tank',-1,0]]){const u=addUnit('r',t,n.x+dx,n.z+dz);u.guard=true;u.home={x:n.x+dx,z:n.z+dz};}}}
+const guardsAlive=n=>units.some(u=>u.guard&&!u.dead&&Math.hypot(u.pos.x-n.x,u.pos.z-n.z)<16);
+function nodeEvent(n,o){const t=n.owner,nm=NKN[n.kind];
+ if(o==='p'&&t!=='p')toast('Lost '+nm);
+ if(t&&!n.claimed&&(n.kind==='salvage'||n.kind==='camp')){n.claimed=true;
+  if(n.kind==='salvage'){res[t].s+=150;res[t].w+=25;if(t==='p')toast('Salvage Cache: +150 supplies, +25 power');}
+  else{addUnit(t,'tank',n.x-3,n.z+2);addUnit(t,'rocket',n.x+3,n.z+2);addUnit(t,'marine',n.x,n.z+5);if(t==='p')toast('Rebel Camp cleared: free tank, rocket and marine squads');}}
+ else if(t==='p')toast('Captured '+nm+({depot:': more supplies',relay:': more power',salvage:'',radar:': map revealed',beacon:': faster powers',camp:''}[n.kind]||''));}
+function updNodes(dt){for(const n of nodes){const pres={};for(const u of units){if(u.dead||u.cls==='air')continue;if(!u.guard&&Math.hypot(u.pos.x-n.x,u.pos.z-n.z)<9)pres[u.team]=1;}
   const ts=Object.keys(pres);
-  if(ts.length===1){for(const k of['p','e','r'])n.c[k]=k===ts[0]?Math.min(1,n.c[k]+dt/6):Math.max(0,n.c[k]-dt/6);}
+  if(ts.length===1&&!(n.kind==='camp'&&guardsAlive(n))){for(const k of['p','e','r'])n.c[k]=k===ts[0]?Math.min(1,n.c[k]+dt/6):Math.max(0,n.c[k]-dt/6);}
   const o=n.owner;for(const k of['p','e','r'])if(n.c[k]>=.999)n.owner=k;
   if(o&&n.c[o]<.5)n.owner=null;
+  if(n.owner!==o){if(n.owner)nodeEvent(n,o);else if(o==='p')toast('Lost '+NKN[n.kind]);}
   let lead=null,lv=.05;for(const k of['p','e','r'])if(n.c[k]>lv){lv=n.c[k];lead=k;}
   const c=n.owner?NCOL[n.owner]:lead?NCOL[lead]:NCOL.n;n.pm.color.setHex(c);n.ringM.color.setHex(c);n.top.rotation.y+=dt;}}
 const nodeCount=t=>nodes.filter(n=>n.owner===t).length;
@@ -82,6 +100,7 @@ function updFog(){
   for(let j=Math.max(0,Math.floor(cz-rc));j<=Math.min(FC-1,Math.ceil(cz+rc));j++)for(let i=Math.max(0,Math.floor(cx-rc));i<=Math.min(FC-1,Math.ceil(cx+rc));i++){const dx=i+.5-cx,dz=j+.5-cz;if(dx*dx+dz*dz<=r2){vis[j*FC+i]=1;expl[j*FC+i]=1;}}};
  for(const u of units)if(u.team==='p'&&!u.dead)mark(u.pos.x,u.pos.z,VIS[u.type]);
  for(const b of buildings)if(b.team==='p'&&!b.dead)mark(b.pos.x,b.pos.z,VIS[b.type]);
+ for(const n of nodes)if(n.owner==='p')mark(n.x,n.z,n.kind==='radar'?46:12);
  const d=fogI.data;
  for(let k=0;k<FC*FC;k++){d[k*4]=d[k*4+1]=d[k*4+2]=0;d[k*4+3]=vis[k]?0:expl[k]?105:255;}
  fogX.putImageData(fogI,0,0);fogT.needsUpdate=true;
@@ -104,8 +123,8 @@ function resetGame(){
  for(const k of['p','e','r'])for(const s of slots[k])s.taken=null;
  res.p={s:400,w:30};res.e={s:400,w:30};res.r={s:400,w:30};tech.p=1;tech.e=1;tech.r=1;upSig='~';ups.p={};ups.e={};ups.r={};pend.p={};pend.e={};pend.r={};time=0;state='play';lastAlert=-99;lastAlertPos=null;
  for(const k in AIS){const A=AIS[k];A.t=0;A.bo=0;A.wave=A.w0;A.attacking=false;A.alertT=-99;A.alertPos=null;}
- for(const n of nodes){n.c={p:0,e:0,r:0};n.owner=null;}orb.cd=20;orb.hcd=30;orb.mode=false;placing=null;sel=[];selB=null;panelSig='';
+ for(const n of nodes){n.c={p:0,e:0,r:0};n.owner=null;n.claimed=false;}orb.cd=20;orb.hcd=30;orb.mode=false;placing=null;sel=[];selB=null;panelSig='';
  const pb=addBuilding('p','base',BP.p.x,BP.p.z,true),eb=addBuilding('e','base',BP.e.x,BP.e.z,true),rb=addBuilding('r','base',BP.r.x,BP.r.z,true);
  addUnit('p','marine',BP.p.x+11,BP.p.z-11);addUnit('e','marine',BP.e.x-11,BP.e.z+11);addUnit('r','marine',BP.r.x+11,BP.r.z+11);for(const c of corpses)scene.remove(c.s.mesh);corpses.length=0;for(const w of wrecks)killMesh(w.m);wrecks.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;for(const q of projs)if(q.m)scene.remove(q.m);projs.length=0;for(const r of ruins)killMesh(r.m);ruins.length=0;for(const d of debs)scene.remove(d.m);debs=[];
- expl.fill(0);updFog();toast('Fog of war: scout to find the Vaelith and the Rebels');cam.x=BP.p.x+4;cam.z=BP.p.z-4;cam.zoom=1;$('end').style.display='none';setSel([],pb);}
+ spawnCamps();expl.fill(0);updFog();toast('Fog of war: scout to find the Vaelith and the Rebels');cam.x=BP.p.x+4;cam.z=BP.p.z-4;cam.zoom=1;$('end').style.display='none';setSel([],pb);}
 
