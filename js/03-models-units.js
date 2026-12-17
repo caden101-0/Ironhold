@@ -303,7 +303,15 @@ function mortarModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.whee
   for(const sx of[-1,1])for(const z of[-1.2,1.2]){bx(g,.3,1.7,.3,0x3a1c5a,sx*1.7,.85,z,0,0,sx*.4);bx(g,.3,.5,.3,0x24143a,sx*2.2,.2,z);}
   cn(g,.4,1,C.col,0,2.6,-1.3,5);
   tg.position.set(0,2.4,.3);sp(tg,.75,0x7a4cb0,0,0,0);cy(tg,.26,.56,3.4,0x2a1a40,0,1.3,.9,8,.7);gl(tg,new T.SphereGeometry(.42,8,6),0x6dffb0,0,2.8,1.65);}
- g.add(tg);g.userData.turret=tg;return g;}
+ g.add(tg);g.userData.turret=tg;
+ if(f==='p'){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,col=C.col,H=[],U=[];
+  for(const sx of[-1,1]){H.push(SB(.12,.6,3.9,plate,sx*2.05,1.0,0,HK),SB(.13,.15,3.9,col,sx*2.06,1.2,0),DD(SB(.2,.2,.9,dk,sx*1.5,.9,-2.2)),SB(.7,.08,.7,steel,sx*1.5,.4,-2.3),
+    DD(SC(.16,.16,.9,steel,sx*1.0,1.8,-1.3,8,{rx:HP})),DD(SC(.16,.16,.9,steel,sx*1.0,2.1,-1.3,8,{rx:HP})),DD(SB(.3,.15,.1,0xfff0c0,sx*.9,1.45,1.82)),DD(SB(.5,.3,.05,dk,sx*1.7,.5,1.8)));
+   U.push(DD(SC(.09,.09,2.0,steel,sx*.5,1.53-1.9+.0,1.14-.3,6,{rx:.7})),DD(SC(.35,.35,.1,dk,sx*.62,.55,.1,10,{rz:HP})));}
+  H.push(SB(2.4,.9,.12,plate,0,.7,-2.2,{rx:.3,k:1}),SB(2.7,.5,.1,plate,0,1.2,1.85,{rx:-.2,k:1}),DD(SB(.7,.12,.06,0x2a3a40,0,2.0,-.62)),DD(SC(.02,.02,2,dk,-1,3.5,-1.5,4)),DD(SB(1.0,.06,1.0,steel,0,2.22,-1.3)));
+  U.push(SC(.42,.42,.18,steel,0,1.3+1.37-1.9,.95+1.16-.3,10,{rx:.7}),DD(SB(1.0,.3,.6,olive,0,.55,-.6)),SB(.6,.12,.6,col,0,.45,.9));
+  hiDetail(g,H,g);hiDetail(g,U,tg);kPal=0;}
+ return g;}
 function gunshipModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.rotors=[];
  if(P){const body=0x56604a,dk=0x2b2f2a;
   bx(g,1.8,1.3,4.6,body,0,0,0);cn(g,.9,1.8,body,0,-.1,3.1,6,HP);sp(g,.8,0x7fd0ff,0,.55,1.2,1,.6,1.6);

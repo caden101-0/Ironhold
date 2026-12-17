@@ -122,6 +122,61 @@ function alienWalker(g,c,o){const u=g.userData;mSph(g,o.R,c.paint,0,o.R*1.15+.5,
  for(let i=0;i<o.n;i++){const x=(i-(o.n-1)/2)*.55;mCyl(tg,.12,.2,o.len,c.dark,x,0,o.len/2+.3,8,HP);mCyl(tg,.22,.22,.5,c.glowM,x,0,o.len+.45,8,HP);muzzleAt(g,c,tg,x,0,o.len+.75,1.2);}
  exhaustAt(g,c,g,0,o.R*1.5+.6,-o.R*1.3);}
 function mCone2(g,c){}
+
+/* ---- Ironguard vehicle detail layers (merged hi-detail meshes; DD parts hide when far, the rest stays) ---- */
+function ironVeh(kind,g,c,tg,rk){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,tan=0x8a7d5a,white=0xe6e2d0,col=FAC.p.col,warn=0xd9a82a,H=[],U=[],R=[];
+ if(kind==='hog'){
+  for(const sx of[-1,1]){
+   H.push(SB(.05,.5,1.4,plate,sx*1.02,1.3,.3,HK),SB(.05,.1,1.4,col,sx*1.04,1.05,.3),DD(SB(.05,.5,.1,dk,sx*1.04,1.3,-.5)),
+    DD(SB(.05,.2,.12,dk,sx*1.0,2.1,.7)),DD(SB(.12,.14,.05,0x2a3a40,sx*1.05,2.12,.76)),
+    DD(SC(.04,.04,.5,dk,sx*.9,.5,-2.1,5)),DD(SB(.45,.35,.05,dk,sx*1.25,.5,-.75)),DD(SB(.45,.35,.05,dk,sx*1.25,.5,2.0)),
+    DD(SB(.35,.04,.1,dk,sx*.4,1.68,1.3,{rx:-.16})),DD(SB(.35,.04,.1,dk,sx*.4,1.68,1.55,{rx:-.16})),
+    DD(SB(.25,.35,.12,olive,sx*.85,1.75,-2.0)),DD(SB(.18,.25,.1,steel,sx*.85,1.75,-2.1)));
+   for(const z of[-1.4,1.4])H.push(DD(SC(.12,.12,.06,steel,sx*1.52,.58,z,8,{rz:HP})));}
+  H.push(SB(2.2,.12,.2,steel,0,.62,2.1),SB(2.3,.12,.3,plate,0,.98,2.1),DD(SC(.16,.16,.5,dk,0,.68,2.0,8,{rz:HP})),
+   DD(SB(1.5,.05,1.1,dk,0,2.48,0)),DD(SB(1.5,.04,.06,steel,0,2.52,-.3)),DD(SB(1.5,.04,.06,steel,0,2.52,.3)),
+   SC(.45,.45,.18,dk,0,1.5,-2.0,10,{rx:HP}),DD(SC(.3,.3,.2,steel,0,1.5,-2.0,8,{rx:HP})),SB(1.9,.06,.3,col,0,1.4,-2.2),
+   DD(SC(.03,.03,2.2,dk,-1.0,3.3,-1.4,4)),DD(SB(2.0,.05,.5,plate,0,1.64,1.65,{rx:-.16})),DD(SB(.2,.5,.08,warn,.4,1.1,-2.25)));
+  U.push(SB(.95,.55,.08,plate,0,.36,.64,{rx:-.15,k:1}),DD(SC(.07,.07,.4,dk,0,.7,.1,6)),DD(SS(.1,0x2a3a40,0,.95,.1)));
+  for(const sx of[-1,1])U.push(SB(.04,.22,.42,col,sx*.46,.4,-.05),DD(SC(.03,.03,.55,steel,sx*.38,.28,.45,5,{rx:HP})),SC(.12,.12,.6,plate,sx*.2,.33,1.2,8,{rx:HP}),DD(SB(.18,.14,.3,olive,sx*.62,.12,-.45)));}
+ if(kind==='rtruck'){
+  for(const sx of[-1,1]){
+   H.push(SB(.3,.38,1.15,plate,sx*1.22,1.06,-1.0,HK),SB(.31,.08,1.0,col,sx*1.22,1.28,-1.0),DD(SB(.04,.2,.4,steel,sx*1.38,1.0,-1.0)),
+    SB(.5,.06,.5,dk,sx*.9,.33,-2.9),DD(SB(.12,.4,.12,steel,sx*.9,.5,-2.9)),DD(SB(.3,.14,.06,0xb02a1a,sx*.7,1.2,-2.74)),
+    DD(SB(.05,.18,.12,dk,sx*1.0,2.35,2.3)),DD(SB(.45,.35,.05,dk,sx*1.28,.5,-1.0)),DD(SB(.45,.35,.05,dk,sx*1.28,.5,1.0)),
+    DD(SC(.04,.04,.5,dk,sx*.4,.7,-3.0,5)));
+   for(const z of[-2,0,2])H.push(DD(SC(.13,.13,.06,steel,sx*1.58,.62,z,8,{rz:HP})));}
+  H.push(DD(SB(1.0,.3,.05,dk,0,1.5,2.92)),SB(1.4,.1,.22,plate,0,2.5,2.0),DD(SB(.9,.05,.05,0xd9a82a,0,2.57,2.0)),
+   DD(SB(1.4,.06,.5,dk,0,1.62,2.65,{rx:-.1})),SB(2.2,.2,.1,plate,0,1.05,3.0),DD(SC(.12,.12,.5,dk,0,.78,3.0,8,{rz:HP})),
+   SB(2.1,.05,.1,warn,0,1.5,-2.72),DD(SC(.3,.3,.14,dk,0,1.95,-2.3,10,{rx:HP})),DD(SB(1.8,.05,.5,steel,0,1.33,-.2)));
+  U.push(SC(1.08,1.08,.08,dk,0,.12,0,16),DD(SC(.08,.08,1.2,steel,-.7,.55,-.75,8,{rx:-.9})),DD(SC(.08,.08,1.2,steel,.7,.55,-.75,8,{rx:-.9})),DD(SB(.5,.2,.4,olive,.5,.3,-.9)));
+  for(const sx of[-1,1])R.push(SB(.06,1.3,2.5,plate,sx*1.03,0,0,HK),SB(.07,.2,1.2,col,sx*1.05,.4,.2),DD(SB(.06,.35,.5,dk,sx*1.06,-.2,-.6)));
+  R.push(DD(SB(.9,.05,.6,steel,0,.7,-.4)),DD(SC(.03,.03,2.0,dk,.5,.72,.2,4,{rx:HP})),SB(2.0,.2,.05,warn,0,-.5,-1.27),SB(2.0,.2,.05,dk,0,-.3,-1.27,{k:1}));
+  for(let r=0;r<2;r++)for(let k=0;k<3;k++){const x=(k-1)*.62,y=(r-.5)*.58;R.push(DD(SC(.28,.28,.06,dk,x,y,1.3,10,{rx:HP})),SB(.5,.06,.12,steel,x,y+.3,1.1));}}
+ if(kind==='hunter'){
+  for(const sx of[-1,1]){
+   for(let i=0;i<4;i++)H.push(SB(.06,.45,.85,plate,sx*1.8,1.1,-1.35+i*.9,HK),DD(SC(.04,.04,.05,steel,sx*1.84,1.2,-1.35+i*.9,6,{rz:HP})));
+   H.push(SB(.07,.12,3.4,col,sx*1.82,.88,0),DD(SB(.12,.12,.25,steel,sx*.8,.85,2.55)),DD(SB(.38,.22,.1,dk,sx*.9,1.4,2.32)),
+    SB(.5,.3,.5,olive,sx*.7,2.05,-2.1,HK),DD(SB(.4,.06,.4,steel,sx*.7,2.22,-2.1)),DD(SB(.5,.3,.05,dk,sx*1.7,.5,-2.3)),DD(SB(.5,.3,.05,dk,sx*1.7,.5,2.3)));
+   U.push(SB(.08,.35,1.6,plate,sx*1.08,.25,0,HK),SB(.04,.22,.5,col,sx*1.13,.28,.05));
+   for(let i=0;i<4;i++)U.push(DD(SC(.06,.06,.28,dk,sx*.7,.78,.7-i*.17,6,{rx:.3,rz:-sx*.4})));}
+  H.push(DD(SC(.025,.025,2.4,dk,-.8,2.9,-1.9,4)),SB(2.0,.06,.12,steel,0,1.62,2.25,{rx:-.3}),DD(SB(1.6,.05,.3,dk,0,1.55,2.3,{rx:-.3})),SB(1.6,.1,.5,plate,0,1.9,-2.45,HK));
+  U.push(SC(.26,.26,.9,plate,0,.42,2.4,10,{rx:HP}),SC(.23,.23,1.2,plate,0,.42,3.7,10,{rx:HP}),DD(SB(.55,.06,.14,dk,0,.72,5.0)),DD(SB(.55,.06,.14,dk,0,.12,5.0)),
+   SB(1.4,.4,.5,plate,0,.35,-1.3,HK),DD(SB(.5,.25,.3,olive,-.4,.65,-1.35)),DD(SB(.5,.25,.3,tan,.4,.65,-1.35)),
+   DD(SC(.3,.3,.08,steel,-.45,.78,-.3,10)),DD(SC(.05,.05,.35,dk,-.5,.98,-.55,6)),DD(SS(.13,0x2a3a40,-.5,1.18,-.55)),SB(1.3,.5,.12,plate,0,.4,1.25,{rx:-.2,k:1}));}
+ if(kind==='heavy'){
+  for(const sx of[-1,1]){
+   for(let i=0;i<6;i++)H.push(SB(.1,.62,.9,plate,sx*2.32,1.12,-2.4+i*.96,HK),DD(SC(.035,.035,.05,steel,sx*2.38,1.25,-2.4+i*.96-.3,6,{rz:HP})),DD(SC(.035,.035,.05,steel,sx*2.38,1.25,-2.4+i*.96+.3,6,{rz:HP})));
+   H.push(SB(.03,.3,.7,white,sx*2.39,1.15,-.6),DD(SB(.03,.3,.07,col,sx*2.39,1.15,-.1)),DD(SB(.03,.3,.07,col,sx*2.39,1.15,.05)),
+    DD(SC(.06,.06,3.4,dk,sx*1.72,2.0,.4,6,{rx:HP})),DD(SC(.03,.03,3.0,dk,sx*1.75,3.4,-2.5,4)),DD(SB(.3,.2,.1,0xfff0c0,sx*1.3,1.45,2.95)),
+    DD(SB(.6,.4,.5,olive,sx*1.55,2.0,2.0)),DD(SB(.7,.12,.5,steel,sx*1.25,2.22,1.1)),DD(SB(.5,.5,.14,dk,sx*.9,1.45,-3.02)));
+   U.push(SB(.14,.55,.7,plate,sx*1.66,.55,1.0,HK),SB(.14,.55,.7,plate,sx*1.66,.55,.2,HK),SB(.14,.55,.7,plate,sx*1.66,.55,-.6,HK),SB(.04,.3,.6,col,sx*1.75,.58,.2),
+    DD(SB(.6,.4,.4,tan,sx*.7,1.0,-1.8)),SC(.26,.26,1.2,plate,sx*.5,.6,3.5,10,{rx:HP}),SC(.36,.36,.3,steel,sx*.5,.6,5.25,10,{rx:HP}),DD(SC(.28,.28,.5,plate,sx*.5,.6,4.2,10,{rx:HP})));
+   for(let i=0;i<4;i++)U.push(DD(SC(.08,.08,.3,dk,sx*1.15,1.0,.9-i*.18,6,{rx:.3,rz:-sx*.5})));}
+  H.push(SB(2.8,.1,1.4,plate,0,2.14,2.45,{rx:-.4,k:1}),SB(3.4,.14,.5,plate,0,1.3,3.05),SB(2.4,.4,.6,tan,0,2.15,-3.0,HK),DD(SB(1.2,.08,.5,dk,0,1.4,3.25)));
+  for(let x=-1.2;x<=1.21;x+=.4)H.push(DD(SB(.3,.05,.14,dk,x,2.1,-.55)));
+  U.push(SB(2.8,.7,.8,plate,0,.55,-1.75,HK),DD(SC(.44,.44,.08,steel,-.75,1.2,-.8,10)),DD(SC(.04,.04,.7,dk,-.75,1.7,-.5,4,{rx:HP})),SB(.06,.25,.8,col,0,1.02,.4));}
+ if(H.length)hiDetail(g,H,g);if(U.length)hiDetail(g,U,tg);if(R.length)hiDetail(g,R,rk);kPal=0;}
 /* ---- 1 scout car (type hog) ---- */
 defVeh('hog',(g,c,f)=>{
  if(!c.H){alienSkiff(g,c,{L:3.8,W:2.1,n:1,len:1.5});return;}
@@ -137,7 +192,7 @@ defVeh('hog',(g,c,f)=>{
  const tg=new T.Group();tg.position.set(0,2.55,-.35);g.add(tg);g.userData.turret=tg;
  mCyl(tg,.6,.65,.16,c.steel,0,0,0,12);mBox(tg,.9,.5,.85,c.paint,0,.33,0);mBox(tg,.3,.28,.5,c.dark,0,.62,-.1);
  for(const sx of[-1,1]){mCyl(tg,.07,.09,1.45,c.dark,sx*.2,.33,1.0,8,HP);mCyl(tg,.13,.13,.3,c.steel,sx*.2,.33,1.7,8,HP);muzzleAt(g,c,tg,sx*.2,.33,1.9,.8);mBox(tg,.3,.34,.3,c.trim,sx*.62,.28,-.15);}
- for(const sx of[-1,1])exhaustAt(g,c,g,sx*.75,1.15,-2.02);mCyl(g,.03,.03,1.2,c.dark,.9,3.2,-1.3,4);});
+ for(const sx of[-1,1])exhaustAt(g,c,g,sx*.75,1.15,-2.02);mCyl(g,.03,.03,1.2,c.dark,.9,3.2,-1.3,4);if(c.f==='p')ironVeh('hog',g,c,tg);});
 /* ---- 2 battle tank (type tank) ---- */
 /* ---- HSA battle tank detail layer (hi-detail merged mesh; hidden by LOD when far) ---- */
 function tankDetail(g,c,tg){const RB=c.f==='r';kPal=RB?3:0;const plate=RB?0x5b4632:0x3b4046,dk=RB?0x2a211a:0x1f2224,tan=RB?0x7a6a48:0x8a7d5a,steel=RB?0x7a6a58:0x6a7076,col=FAC[c.f].col,white=RB?0xd9c9a0:0xe6e2d0;
@@ -240,7 +295,7 @@ defVeh('rtruck',(g,c)=>{
  for(let r=0;r<2;r++)for(let k=0;k<3;k++){const x=(k-1)*.62,y=(r-.5)*.58;mCyl(rack,.24,.24,.3,c.dark,x,y,1.3,10,HP);mCyl(rack,.17,.17,.1,c.warn,x,y,1.3,8,HP);muzzleAt(g,c,rack,x,y,1.42,.9);}
  mBox(rack,.5,.5,.1,c.accent,.7,.1,-1.28);
  mBox(g,.8,.9,.9,c.trim,0,1.9,-2.3,0,0,0);
- exhaustAt(g,c,g,-.85,1.55,1.5);exhaustAt(g,c,g,.85,1.55,1.5);});
+ exhaustAt(g,c,g,-.85,1.55,1.5);exhaustAt(g,c,g,.85,1.55,1.5);if(c.f==='p')ironVeh('rtruck',g,c,tg,rack);});
 /* ---- 4 tank hunter (type hunter): 8-wheel tank destroyer ---- */
 defVeh('hunter',(g,c)=>{
  if(!c.H){alienSkiff(g,c,{L:4.4,W:2.3,n:1,len:3.4});return;}
@@ -252,7 +307,7 @@ defVeh('hunter',(g,c)=>{
  mTpr(tg,1.3,1.9,.65,1.9,2.4,c.paint,0,.35,0);mBox(tg,1.2,.4,.5,c.paint,0,.4,1.3);mBox(tg,.5,.25,.5,c.glass,.4,.75,.5);mBox(tg,.18,.18,.12,c.glowM,.4,.75,.78);
  mCyl(tg,.17,.2,4.2,c.steel,0,.42,3.0,10,HP);mBox(tg,.5,.5,.9,c.dark,0,.42,5.0);mBox(tg,.7,.1,.9,c.steel,0,.42,5.0);mBox(tg,.1,.5,.9,c.steel,0,.42,5.0);
  muzzleAt(g,c,tg,0,.42,5.5,1.4);mCyl(tg,.04,.04,1.6,c.dark,-.55,1.0,-.6,4);
- exhaustAt(g,c,g,-.95,1.55,-2.3);exhaustAt(g,c,g,.95,1.55,-2.3);});
+ exhaustAt(g,c,g,-.95,1.55,-2.3);exhaustAt(g,c,g,.95,1.55,-2.3);if(c.f==='p')ironVeh('hunter',g,c,tg);});
 /* ---- 5 heavy tank (type heavy): twin gun + independent mg turrets ---- */
 defVeh('heavy',(g,c)=>{
  if(!c.H){crawlerTank(g,c,{R:2.3,legs:8,n:2});return;}
@@ -265,5 +320,5 @@ defVeh('heavy',(g,c)=>{
  for(const sx of[-1,1]){mCyl(tg,.18,.22,4.0,c.steel,sx*.5,.6,3.6,10,HP);mCyl(tg,.3,.3,.5,c.dark,sx*.5,.6,5.4,10,HP);mCyl(tg,.46,.46,.35,c.steel,sx*.5,.6,2.0,8,HP);muzzleAt(g,c,tg,sx*.5,.6,5.7,1.3);}
  mCyl(tg,.36,.4,.3,c.steel,-.75,1.35,-.8,10);mBox(tg,.5,.2,.5,c.glass,-.75,1.55,-.8);mBox(tg,.5,.5,.9,c.accent,1.0,.9,-1.5);
  subTurret(g,c,g,-1.0,2.35,1.3,1.1);subTurret(g,c,g,1.0,2.35,1.3,1.1);
- for(const sx of[-1,1])exhaustAt(g,c,g,sx*1.2,1.95,-2.95);});
+ for(const sx of[-1,1])exhaustAt(g,c,g,sx*1.2,1.95,-2.95);if(c.f==='p')ironVeh('heavy',g,c,tg);});
 
