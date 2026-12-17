@@ -148,8 +148,28 @@ function mergeHi(specs,px,py,pz,mode){const P=[],N=[],C=[],col=new T.Color(),cA=
   g.dispose();}
  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(C,3));o.userData.shared=true;return o;}
 const HK={k:1},HV={k:2};const DD=o=>(o.d=1,o);
-const sgeoHi={};
-function soldierGeoHi(type,f){if(f==='e')return droneGeoHi(type);if(type!=='marine'||(f!=='p'&&f!=='r'))return null;if(sgeoHi[f])return sgeoHi[f];const RB=f==='r';kPal=RB?3:0;
+const sgeoHi={},XTIP={rocket:2.2,sniper:3.05};
+/* Ironguard per-type gear (fresh specs each call): tor=torso/back, head=helmet, gun=replaces rifle, gadd=added to rifle */
+function xtraP(type){const col=FAC.p.col,dark=FAC.p.dark,plate=0x3b4046,dk=0x24272a,tan=0x8a7d5a,gold=0xd9a63a,gl2=0x44b0ff,org=0xe08020,gh=0x4a5a38,X={tor:[],head:[],gun:null,gadd:[]};
+ if(type==='rocket'){
+  for(const x of[-.2,.2])X.tor.push(SC(.12,.12,1.0,plate,x,2.38,-.78,8),SN(.12,.32,org,x,3.04,-.78,6),SB(.26,.05,.14,0xe0b020,x,2.6,-.78));
+  X.tor.push(SB(.7,.12,.34,dk,0,1.86,-.78),SB(.62,.06,.36,0xe0b020,0,1.93,-.78),SB(.3,.3,.2,tan,.5,1.2,-.52),SB(.3,.3,.2,tan,-.5,1.2,-.52));
+  X.head.push(SB(.5,.07,.44,org,0,2.78,0));
+  X.gun=[SC(.2,.2,2.1,plate,.55,1.62,.95,10,{rx:HP}),SC(.3,.2,.34,dk,.55,1.62,-.18,10,{rx:HP}),SC(.26,.26,.1,col,.55,1.62,.4,10,{rx:HP}),SC(.26,.26,.12,0xe0b020,.55,1.62,1.95,10,{rx:HP}),SN(.17,.5,org,.55,1.62,2.28,8,{rx:HP}),
+   SB(.1,.2,.34,dk,.55,1.86,.7),SB(.07,.07,.2,gl2,.55,1.97,.78),SB(.1,.32,.12,dk,.55,1.36,.55),SB(.1,.26,.1,dk,.55,1.4,.8),SB(.12,.14,.5,dk,.55,1.48,.9)];}
+ else if(type==='sniper'){
+  X.tor.push(SC(.17,.17,.95,tan,0,2.1,-.78,8,{rz:HP}),SB(.9,.1,.5,gh,0,2.2,-.45),SB(.62,.2,.5,gh,0,2.2,.12),SB(.3,.3,.2,tan,.5,1.2,-.52));
+  X.head.push(SB(.66,.14,.64,gh,0,2.8,-.02),SB(.5,.5,.12,gh,0,2.5,-.38));
+  X.gun=[SB(.14,.2,1.1,dk,.55,1.5,.55),SC(.04,.04,2.0,0x777c80,.55,1.52,2.1,6,{rx:HP}),SC(.075,.075,.4,dk,.55,1.52,3.15,8,{rx:HP}),SC(.075,.075,.6,dk,.55,1.74,.8,8,{rx:HP}),SC(.1,.1,.06,gl2,.55,1.74,1.12,8,{rx:HP}),SC(.1,.1,.06,gl2,.55,1.74,.48,8,{rx:HP}),
+   SB(.1,.26,.55,plate,.55,1.46,0),SB(.08,.22,.12,dk,.55,1.28,.7),SB(.03,.42,.03,dk,.48,1.28,1.7,{rx:.35}),SB(.03,.42,.03,dk,.62,1.28,1.7,{rx:.35}),SB(.12,.1,.3,dk,.55,1.62,.55)];}
+ else if(type==='hero'){
+  X.tor.push(SB(.92,1.5,.07,dark,0,1.6,-.82,{rx:.08}),SB(.7,1.3,.04,col,0,1.6,-.88,{rx:.08}),SB(.9,.08,.1,gold,0,2.33,-.8),
+   SB(.5,.26,.56,plate,.8,2.12,0,{rz:-.14}),SB(.5,.26,.56,plate,-.8,2.12,0,{rz:.14}),SB(.52,.05,.58,gold,.8,2.27,0,{rz:-.14}),SB(.52,.05,.58,gold,-.8,2.27,0,{rz:.14}),
+   SB(.36,.36,.06,gold,0,1.72,.45,{rz:HP/2}),SB(.2,.2,.07,col,0,1.72,.46,{rz:HP/2}),SB(.3,.12,.1,gold,0,1.0,.34),SS(.15,0x33f0ff,0,1.8,-.66));
+  X.head.push(SB(.07,.3,.55,col,0,2.94,-.06,{rx:-.25}),SB(.52,.06,.5,gold,0,2.8,0),SB(.06,.2,.2,gold,.3,2.76,0),SB(.06,.2,.2,gold,-.3,2.76,0));
+  X.gadd=[SB(.05,.06,1.0,col,.55,1.6,1.3),SB(.2,.08,.4,gold,.55,1.7,.5)];}
+ return X;}
+function soldierGeoHi(type,f){if(f==='e')return droneGeoHi(type);if(f!=='p'&&f!=='r')return null;if(f==='r'&&type!=='marine')return null;const key=f+type;if(sgeoHi[key])return sgeoHi[key];const RB=f==='r';kPal=RB?3:0;
  const arm=RB?0x7a6444:0x56604a,plate=RB?0x5b4632:0x3b4046,dk=RB?0x2a211a:0x24272a,tan=RB?0x9a8a62:0x8a7d5a,col=FAC[f].col,S=[];
  const body=[SB(.98,.9,.58,arm,0,1.55,0,HK),SB(.84,.46,.5,arm,0,1.17,0,HK),SB(1.06,.14,.62,dk,0,.98,0),DD(SB(.2,.14,.08,0x9a9a90,0,.98,.33)),
   SB(.86,.66,.14,plate,0,1.68,.35),SB(.7,.2,.12,plate,0,2.08,.3,{rx:-.2}),SB(.74,.3,.12,plate,0,1.28,.34),SB(.5,.08,.16,col,0,1.98,.4),
@@ -165,6 +185,7 @@ function soldierGeoHi(type,f){if(f==='e')return droneGeoHi(type);if(type!=='mari
  for(const x of[-.26,0,.26]){body.push(DD(SB(.2,.26,.12,dk,x,1.5,.46)),DD(SB(.2,.05,.13,tan,x,1.64,.47)));}
  for(const x of[-.42,.42])body.push(DD(SC(.05,.05,.16,0x3d5a2a,x,1.22,.42,6)));
  if(RB)body.push(SB(.58,.2,.5,col,0,2.27,.04),SB(.5,.05,.3,dk,0,2.66,.38),SB(.12,.5,.1,col,.25,2.0,.37,{rz:.2}),DD(SB(.5,.3,.22,0x4a3a28,0,1.0,-.62)),DD(SC(.1,.1,.5,0x5a5040,-.3,1.95,-.68,8,{rz:HP})));
+ if(f==='p'&&type!=='marine'){const X=xtraP(type);body.push(...X.tor,...X.head,...(X.gun||X.gadd));}
  const d={body:mergeHi(body,0,0,0,'all'),lite:{body:mergeHi(body,0,0,0,'lite')},pv:{legL:[-.24,.95,0],legR:[.24,.95,0],armL:[-.7,1.95,0],armR:[.7,1.95,0]}};
  for(const sx of[-1,1]){const x=sx*.24,nm=sx<0?'legL':'legR';
   const L=[SB(.32,.46,.38,arm,x,.72,0,HK),SB(.36,.3,.1,plate,x,.78,.24),SB(.36,.2,.16,plate,x,.46,.25),SB(.28,.38,.3,arm,x,.26,0,HK),SB(.3,.36,.09,plate,x,.26,.19),
@@ -172,7 +193,7 @@ function soldierGeoHi(type,f){if(f==='e')return droneGeoHi(type);if(type!=='mari
   L.push(DD(sx<0?SB(.1,.3,.2,dk,-.43,.72,.05):SB(.1,.22,.22,dk,.43,.7,0)));d[nm]=mergeHi(L,x,.95,0,'all');d.lite[nm]=mergeHi(L,x,.95,0,'lite');
   const x2=sx*.7,A=[SS(.3,arm,x2,2.03,0,{sy:.65,k:1}),SB(.46,.1,.5,plate,sx*.72,1.98,0),SB(.3,.04,.12,col,x2,2.25,.08),SB(.27,.46,.3,arm,x2,1.68,.02,HK),SB(.3,.14,.32,plate,x2,1.42,.05),
    SB(.25,.4,.27,arm,x2,1.17,.09,HK),DD(SB(.28,.16,.3,plate,x2,1.15,.1)),SB(.24,.2,.26,dk,x2,.93,.13)];{const an=sx<0?'armL':'armR';d[an]=mergeHi(A,x2,1.95,0,'all');d.lite[an]=mergeHi(A,x2,1.95,0,'lite');}}
- kPal=0;return sgeoHi[f]=d;}
+ kPal=0;return sgeoHi[key]=d;}
 
 const sgeoV={};
 function droneGeoHi(type){if(sgeoV[type])return sgeoV[type];const R=type==='rocket',Sn=type==='sniper',chit=0x7a4cb0,dk=0x24143a,plate=0x3a1c5a,gl=0x33f0ff,gr=0x6dffb0,col=FAC.e.col,bone=0xcfc3dc;
@@ -198,7 +219,7 @@ const flashGeo=new T.SphereGeometry(.24,8,6);
 const flashMatP=new T.MeshBasicMaterial({color:0xffe9a0}),flashMatE=new T.MeshBasicMaterial({color:0x9dffd0});
 /* ===== Marine skeleton rig: pelvis, torso, head, thigh/knee, shoulder/elbow, free rifle, 2-bone arm IK ===== */
 const RIGLEN={La:.58,Lb:.52},sgeoRig={};
-function marineRigGeo(f){f=f||'p';if(sgeoRig[f])return sgeoRig[f];const RB=f==='r';kPal=RB?3:0;
+function marineRigGeo(f,type){f=f||'p';type=f==='p'?(type||'marine'):'marine';const key=f+type;if(sgeoRig[key])return sgeoRig[key];const RB=f==='r';kPal=RB?3:0;const X=f==='p'&&type!=='marine'?xtraP(type):{tor:[],head:[],gun:null,gadd:[]};
  const arm=RB?0x7a6444:0x56604a,plate=RB?0x5b4632:0x3b4046,dk=RB?0x2a211a:0x24272a,tan=RB?0x9a8a62:0x8a7d5a,col=FAC[f].col,G={};
  const pel=[SB(.84,.46,.5,arm,0,1.17,0,HK),SB(1.06,.14,.62,dk,0,.98,0),SB(.2,.14,.08,0x9a9a90,0,.98,.33),SB(.2,.22,.16,dk,.4,1.04,.34),SB(.2,.22,.16,dk,-.4,1.04,.34),SB(.2,.2,.14,dk,0,1.0,-.36),SB(.74,.3,.12,plate,0,1.28,.34)];
  G.pelvis=mergeHi(pel,0,1.0,0,'all');
@@ -209,25 +230,25 @@ function marineRigGeo(f){f=f||'p';if(sgeoRig[f])return sgeoRig[f];const RB=f==='
  for(const x of[-.26,0,.26])tor.push(SB(.2,.26,.12,dk,x,1.5,.46),SB(.2,.05,.13,tan,x,1.64,.47));
  for(const x of[-.42,.42])tor.push(SC(.05,.05,.16,0x3d5a2a,x,1.22,.42,6));
  if(RB)tor.push(SB(.12,.5,.1,col,.25,2.0,.37,{rz:.2}),SB(.5,.3,.22,0x4a3a28,0,1.0,-.62),SB(.3,.14,.32,col,.7,1.75,.05));
- G.torso=mergeHi(tor,0,1.0,0,'all');
+ tor.push(...X.tor);G.torso=mergeHi(tor,0,1.0,0,'all');
  G.head=mergeHi([SS(.42,arm,0,2.55,0,{sy:.85,sz:1.08,k:1}),SC(.43,.46,.1,plate,0,2.4,.02,10),SB(.52,.22,.1,dk,0,2.46,.35),SB(.44,.15,.06,0x123a55,0,2.46,.41),SB(.3,.14,.18,dk,0,2.3,.34),
-  SB(.07,.04,.7,col,0,2.79,0),SB(.08,.1,.14,0xd8d0a0,.4,2.55,.1),SC(.025,.025,.5,dk,-.4,2.78,-.1,4)].concat(RB?[SB(.58,.2,.5,col,0,2.27,.04),SB(.5,.05,.3,dk,0,2.66,.38)]:[]),0,2.28,0,'all');
+  SB(.07,.04,.7,col,0,2.79,0),SB(.08,.1,.14,0xd8d0a0,.4,2.55,.1),SC(.025,.025,.5,dk,-.4,2.78,-.1,4)].concat(RB?[SB(.58,.2,.5,col,0,2.27,.04),SB(.5,.05,.3,dk,0,2.66,.38)]:[]).concat(X.head),0,2.28,0,'all');
  const gun=[SB(.15,.22,.9,plate,.55,1.5,.75),SB(.15,.15,.55,dk,.55,1.5,1.3),SC(.035,.035,.7,0x777c80,.55,1.52,1.85,6,{rx:HP}),SC(.065,.065,.2,dk,.55,1.52,2.2,8,{rx:HP}),
   SB(.13,.22,.5,dk,.55,1.46,.15),SB(.1,.34,.16,dk,.55,1.28,.7,{rx:.18}),SB(.09,.1,.32,dk,.55,1.68,.8),SB(.07,.07,.03,0xff3030,.55,1.68,.97),SB(.07,.2,.07,dk,.55,1.36,1.15),SB(.06,.04,.6,0x555555,.55,1.63,1.1),SB(.09,.24,.1,dk,.55,1.34,.55)];
- G.gun=mergeHi(gun,.55,1.5,.3,'all');
+ G.gun=mergeHi(X.gun||gun.concat(X.gadd),.55,1.5,.3,'all');
  for(const sx of[-1,1]){const x=sx*.24,n=sx<0?'L':'R';
   G['th'+n]=mergeHi([SB(.32,.46,.38,arm,x,.72,0,HK),SB(.36,.3,.1,plate,x,.78,.24),SB(.36,.06,.4,dk,x,.84,0),sx<0?SB(.1,.3,.2,dk,-.43,.72,.05):SB(.1,.22,.22,dk,.43,.7,0)],x,.95,0,'all');
   G['sh'+n]=mergeHi([SB(.36,.2,.16,plate,x,.46,.25),SB(.28,.38,.3,arm,x,.26,0,HK),SB(.3,.36,.09,plate,x,.26,.19),SB(.36,.2,.56,dk,x,.1,.07),SB(.34,.12,.2,plate,x,.1,.38),SB(.34,.1,.14,dk,x,.05,-.2)],x,.47,0,'all');
   const x2=sx*.7;
   G['up'+n]=mergeHi([SS(.3,arm,x2,2.03,0,{sy:.65,k:1}),SB(.46,.1,.5,plate,sx*.72,1.98,0),SB(.3,.04,.12,col,x2,2.25,.08),SB(.27,.5,.3,arm,x2,1.7,.02,HK),SB(.3,.14,.32,plate,x2,1.43,.05)],x2,1.98,0,'all');
   G['fo'+n]=mergeHi([SB(.25,.4,.27,arm,0,-.22,0,HK),SB(.28,.16,.3,plate,0,-.2,.01),SB(.24,.2,.26,dk,0,-.46,.02)],0,0,0,'all');}
- kPal=0;return sgeoRig[f]=G;}
-function buildMarineRig(f){const G=marineRigGeo(f),R=new T.Group(),M=(geo,par,x,y,z)=>{const m=new T.Mesh(geo,vcMat);m.position.set(x,y,z);par.add(m);return m;};
+ kPal=0;return sgeoRig[key]=G;}
+function buildMarineRig(f,type){const G=marineRigGeo(f,type),tz=(f==='p'&&XTIP[type])||2.05,R=new T.Group(),M=(geo,par,x,y,z)=>{const m=new T.Mesh(geo,vcMat);m.position.set(x,y,z);par.add(m);return m;};
  const pelvis=new T.Group();pelvis.position.set(0,1.0,0);R.add(pelvis);M(G.pelvis,pelvis,0,0,0);
  const torso=new T.Group();pelvis.add(torso);M(G.torso,torso,0,0,0);
  const head=new T.Group();head.position.set(0,1.28,0);torso.add(head);M(G.head,head,0,0,0);
- const gun=new T.Group();torso.add(gun);M(G.gun,gun,0,0,0);const tip=new T.Object3D();tip.position.set(0,.02,2.05);gun.add(tip);
- const flash=new T.Mesh(flashGeo,flashMatP);flash.visible=false;flash.position.set(0,.02,2.15);gun.add(flash);
+ const gun=new T.Group();torso.add(gun);M(G.gun,gun,0,0,0);const tip=new T.Object3D();tip.position.set(0,.02,tz);gun.add(tip);
+ const flash=new T.Mesh(flashGeo,flashMatP);flash.visible=false;flash.position.set(0,.02,tz+.1);gun.add(flash);
  const o={root:R,pelvis,torso,head,gun,tip,flash,twist:0,hy:0};
  for(const sx of[-1,1]){const n=sx<0?'L':'R',x=sx*.24;
   const th=new T.Group();th.position.set(x,-.05,0);pelvis.add(th);M(G['th'+n],th,0,0,0);const kn=new T.Group();kn.position.set(0,-.48,0);th.add(kn);M(G['sh'+n],kn,0,0,0);o['th'+n]=th;o['kn'+n]=kn;
@@ -263,9 +284,9 @@ function soldierModel(type,f){const d=soldierGeo(type,f),h=soldierGeoHi(type,f),
  const b=new T.Mesh(h?h.body:d.body,vcMat);g.add(b);parts.body=b;
  for(const k of['legL','legR','armL','armR']){const m=new T.Mesh(h?h[k]:d[k],vcMat);m.position.set(d.pv[k][0],d.pv[k][1],d.pv[k][2]);g.add(m);parts[k]=m;}
  const fm=new T.Mesh(flashGeo,f==='e'?flashMatE:flashMatP);fm.visible=false;
- if(type==='rocket'){fm.position.set(.5,2.25,1.25);fm.scale.setScalar(1.8);}else fm.position.set(.55,1.5,type==='sniper'?2.3:h?(f==='e'?1.7:2.3):1.85);
+ if(h&&f==='p'&&type==='rocket'){fm.position.set(.55,1.62,2.6);fm.scale.setScalar(1.8);}else if(h&&f==='p'&&type==='sniper')fm.position.set(.55,1.52,3.4);else if(type==='rocket'){fm.position.set(.5,2.25,1.25);fm.scale.setScalar(1.8);}else fm.position.set(.55,1.5,type==='sniper'?2.3:h?(f==='e'?1.7:2.3):1.85);
  b.add(fm);parts.flash=fm;
- if(h){const rg=(f==='p'||f==='r')?buildMarineRig(f):null;if(rg){g.add(rg.root);rg.root.visible=false;g.userData.rig=rg;}g.userData.lv=-1;
+ if(h){const rg=(f==='p'||f==='r')?buildMarineRig(f,type):null;if(rg){g.add(rg.root);rg.root.visible=false;g.userData.rig=rg;}g.userData.lv=-1;
   g.userData.setLod=on=>{const lv=on===true?2:on===false?0:on;if(g.userData.lv===lv)return;g.userData.lv=lv;if(rg)rg.root.visible=lv===2;
    const S=lv===0?h.lite:h;for(const k of['body','legL','legR','armL','armR']){parts[k].visible=rg?lv<2:true;parts[k].geometry=S[k];}};}
  if(type==='rocket')g.scale.setScalar(1.12);g.userData.parts=parts;return g;}
