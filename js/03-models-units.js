@@ -13,7 +13,7 @@ defVeh('heli',(g,c)=>{
   for(const sx of[-1,1]){mBox(g,.12,.12,3.0,c.steel,sx*1.0,-1.05,.2);mBox(g,.1,.9,.1,c.steel,sx*1.0,-.6,.9);mBox(g,.1,.9,.1,c.steel,sx*1.0,-.6,-.6);
    mBox(g,.9,.14,1.3,c.trim,sx*1.15,-.2,.3);mCyl(g,.3,.3,1.6,c.paint,sx*1.55,-.3,.6,10,HP,0,0);mCyl(g,.28,.1,.3,c.dark,sx*1.55,-.3,1.5,10,HP,0,0);mBox(g,.12,.3,.5,c.accent,sx*1.55,-.05,.1);
    muzzleAt(g,c,g,sx*1.55,-.3,1.75,.7);exhaustAt(g,c,g,sx*.5,.7,-1.0);}
-  const tg=new T.Group();tg.position.set(0,-.7,2.3);g.add(tg);g.userData.turret=tg;mSph(tg,.32,c.steel,0,0,0);mCyl(tg,.06,.08,1.1,c.dark,0,-.05,.7,8,HP);muzzleAt(g,c,tg,0,-.05,1.3,.6);if(c.f==='p')ironAir('heli',g,tg);
+  const tg=new T.Group();tg.position.set(0,-.7,2.3);g.add(tg);g.userData.turret=tg;mSph(tg,.32,c.steel,0,0,0);mCyl(tg,.06,.08,1.1,c.dark,0,-.05,.7,8,HP);muzzleAt(g,c,tg,0,-.05,1.3,.6);if(c.f!=='e')ironAir('heli',g,tg,c.f);
  }else{
   mSph(g,1.5,c.paint,0,0,0,1,.55,1.5);mSph(g,.8,c.glowM,0,.1,1.5,1,.6,1.2);mBox(g,.3,.12,2.4,c.trim,0,.78,-.2);
   for(const sx of[-1,1]){mTpr(g,.1,.9,1.8,.5,1.5,c.paint,sx*1.7,.1,-.3,0,0,-sx*.5);mBox(g,.12,.12,2.4,c.glowM,sx*1.4,.2,-.4);mTpr(g,.1,.7,1.4,.4,.9,c.paint,sx*.7,-.3,-1.8,HP,0,0);
@@ -32,7 +32,7 @@ defVeh('bomber',(g,c)=>{
    for(const z of[1.3,-2.6]){const nx=sx*(z>0?2.2:3.4);mCyl(g,.55,.62,1.9,c.trim,nx,.5,z,12,HP);mCyl(g,.5,.5,.1,c.dark,nx,.78,z,12);bladeRotor(g,c,nx,1.0,z,1.5,3,30);exhaustAt(g,c,g,nx,.45,z-1.0);}}
   mBox(g,1.8,.5,2.6,c.dark,0,-.95,.2);mBox(g,1.7,.1,2.5,c.accent,0,-1.22,.2);
   for(const sx of[-1,1]){mCyl(g,.3,.3,2.0,c.steel,sx*.5,-.95,0,10,HP);mCone2(g,c);mCyl(g,.3,.05,.5,c.steel,sx*.5,-.95,1.2,10,HP);muzzleAt(g,c,g,sx*.5,-1.3,.4,.6);}
-  const tg=new T.Group();tg.position.set(0,1.1,.8);g.add(tg);g.userData.turret=tg;mSph(tg,.55,c.paint,0,0,0,1,.7,1);mCyl(tg,.07,.09,1.4,c.dark,0,.05,.9,8,HP);muzzleAt(g,c,tg,0,.05,1.65,.7);if(c.f==='p')ironAir('bomber',g,tg);
+  const tg=new T.Group();tg.position.set(0,1.1,.8);g.add(tg);g.userData.turret=tg;mSph(tg,.55,c.paint,0,0,0,1,.7,1);mCyl(tg,.07,.09,1.4,c.dark,0,.05,.9,8,HP);muzzleAt(g,c,tg,0,.05,1.65,.7);if(c.f!=='e')ironAir('bomber',g,tg,c.f);
  }else{
   mSph(g,2.0,c.paint,0,0,0,2.1,.4,1.7);mSph(g,.9,c.glowM,0,.35,.8,1,.5,1.5);mBox(g,.4,.14,3.2,c.trim,0,.7,-.5);
   for(const sx of[-1,1]){mTpr(g,.1,1.0,2.2,.4,1.6,c.paint,sx*4.5,0,-.6,0,0,-sx*HP*.9);mTpr(g,.1,.7,1.6,.3,1.0,c.paint,sx*1.6,-.1,-2.6,HP,0,0);mBox(g,.14,.14,3.0,c.glowM,sx*2.6,.25,-.4);
@@ -42,7 +42,7 @@ defVeh('bomber',(g,c)=>{
   const tg=new T.Group();tg.position.set(0,-.6,-1.0);g.add(tg);g.userData.turret=tg;mSph(tg,.4,c.glowM,0,0,0);
   exhaustAt(g,c,g,0,.1,-3.0);}});
 
-function ironAir(kind,g,tg){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,tan=0x8a7d5a,col=FAC.p.col,warn=0xd9a82a,H=[],U=[],gl2=0x2a3a40;
+function ironAir(kind,g,tg,f){const RB=f==='r',plate=RB?0x5b4632:0x3b4046,dk=RB?0x2a211a:0x1f2224,olive=RB?0x6a4a30:0x4a5a30,steel=RB?0x7a6a58:0x6a7076,tan=RB?0x7a6a48:0x8a7d5a,col=FAC[f||'p'].col,warn=0xd9a82a,H=[],U=[],gl2=0x2a3a40;
  if(kind==='heli'){
   for(const sx of[-1,1]){H.push(SB(.06,.9,1.8,plate,sx*.95,0,.4,HK),SB(.07,.12,1.6,col,sx*.97,-.38,.4),DD(SB(.04,.8,.04,dk,sx*.96,0,.4)),DD(SB(.5,.2,.05,dk,sx*.4,1.05,.4)),DD(SC(.2,.2,.2,dk,sx*.4,.95,.55,8,{rx:HP})),
     SC(.32,.32,.08,steel,sx*1.55,-.3,.2,10,{rx:HP}),SC(.32,.32,.08,steel,sx*1.55,-.3,1.0,10,{rx:HP}),DD(SB(.1,.35,.5,dk,sx*1.55,.0,.5)),
@@ -62,6 +62,7 @@ function ironAir(kind,g,tg){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,stee
     DD(SB(.15,.4,.5,dk,sx*2.2,-.2,.0)),DD(SC(.1,.1,1.6,steel,sx*2.2,-.5,.4,6,{rx:HP})),SN(.1,.3,col,sx*2.2,-.5,1.35,6,{rx:HP}),SC(.5,.5,.1,dk,sx*3.1,.15,.55,10,{rx:HP}),
     DD(SC(.14,.14,.2,dk,sx*3.1,.72,-.4,8)),DD(SC(.3,.3,.4,dk,sx*.5,0,-2.4,8,{rx:HP})),DD(SS(.06,0xff4030,sx*3.1,.1,-1.15)));}
   H.push(SC(.18,.18,.8,plate,0,-.8,2.2,8,{rx:HP}),SS(.3,plate,0,-.5,3.0),DD(SS(.12,gl2,0,-.5,3.25)),SB(2.2,.1,.5,plate,0,.7,1.0,{rx:-.1,k:1}));}
+ if(RB){const sheet=0x8a6a44,rust=0x6a4a30,T={heli:[[-.3,1.02,.2,1.0,.8,.05]],bomber:[[-.6,.8,-1.8,1.6,1.0,0],[1.0,.78,.8,1.0,.8,.05]],gunship:[[-.4,.78,-1.0,1.3,.9,0],[.8,.7,1.5,.9,.7,-.05]]};for(const q of T[kind]||[])H.push(SB(q[3],.07,q[4],(q[0]>0)?sheet:rust,q[0],q[1],q[2],{rx:q[5],k:1}),DD(SC(.42,.42,.22,dk,q[0]+.3,q[1]+.22,q[2]-.2,10,{rx:HP})));}
  if(H.length)hiDetail(g,H,g);if(U.length&&tg)hiDetail(g,U,tg);kPal=0;}
 
 function ironBld(kind,g,C){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,tan=0x8a7d5a,col=C.col,warn=0xd9a82a,gl2=0x8fe3ff,H=[];
@@ -377,12 +378,13 @@ function mortarModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.whee
   tg.position.set(0,2.4,.3);sp(tg,.75,0x7a4cb0,0,0,0);cy(tg,.26,.56,3.4,0x2a1a40,0,1.3,.9,8,.7);gl(tg,new T.SphereGeometry(.42,8,6),0x6dffb0,0,2.8,1.65);}
  g.add(tg);g.userData.turret=tg;
  if(f==='e')vaeUnit('mortar',g,tg);
- if(f==='p'){const plate=0x3b4046,dk=0x1f2224,olive=0x4a5a30,steel=0x6a7076,col=C.col,H=[],U=[];
+ if(f!=='e'){const RB=f==='r',plate=RB?0x5b4632:0x3b4046,dk=RB?0x2a211a:0x1f2224,olive=RB?0x6a4a30:0x4a5a30,steel=RB?0x7a6a58:0x6a7076,col=C.col,H=[],U=[];
   for(const sx of[-1,1]){H.push(SB(.12,.6,3.9,plate,sx*2.05,1.0,0,HK),SB(.13,.15,3.9,col,sx*2.06,1.2,0),DD(SB(.2,.2,.9,dk,sx*1.5,.9,-2.2)),SB(.7,.08,.7,steel,sx*1.5,.4,-2.3),
     DD(SC(.16,.16,.9,steel,sx*1.0,1.8,-1.3,8,{rx:HP})),DD(SC(.16,.16,.9,steel,sx*1.0,2.1,-1.3,8,{rx:HP})),DD(SB(.3,.15,.1,0xfff0c0,sx*.9,1.45,1.82)),DD(SB(.5,.3,.05,dk,sx*1.7,.5,1.8)));
    U.push(DD(SC(.09,.09,2.0,steel,sx*.5,1.53-1.9+.0,1.14-.3,6,{rx:.7})),DD(SC(.35,.35,.1,dk,sx*.62,.55,.1,10,{rz:HP})));}
   H.push(SB(2.4,.9,.12,plate,0,.7,-2.2,{rx:.3,k:1}),SB(2.7,.5,.1,plate,0,1.2,1.85,{rx:-.2,k:1}),DD(SB(.7,.12,.06,0x2a3a40,0,2.0,-.62)),DD(SC(.02,.02,2,dk,-1,3.5,-1.5,4)),DD(SB(1.0,.06,1.0,steel,0,2.22,-1.3)));
   U.push(SC(.42,.42,.18,steel,0,1.3+1.37-1.9,.95+1.16-.3,10,{rx:.7}),DD(SB(1.0,.3,.6,olive,0,.55,-.6)),SB(.6,.12,.6,col,0,.45,.9));
+  if(RB){const sheet=0x8a6a44;H.push(SB(1.0,.07,.8,sheet,-.7,1.74,-.4,{rx:.1,k:1}),DD(SC(.42,.42,.22,dk,-.3,1.95,-.6,10,{rx:HP})),SB(.9,.07,.9,0x6a4a30,.8,1.74,.6,{rx:-.1,k:1}));}
   hiDetail(g,H,g);hiDetail(g,U,tg);kPal=0;}
  return g;}
 function gunshipModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.rotors=[];
@@ -396,7 +398,7 @@ function gunshipModel(f){const g=new T.Group(),P=f!=='e',C=FAC[f];g.userData.rot
   for(const sx of[-1,1]){cn(g,.9,3.2,0x4b2370,sx*2.9,0,-.5,4,0,0,-sx*HP);cn(g,.25,2.2,0x7a4cb0,sx*.8,-.1,2.9,5,HP);bx(g,.3,.15,1,C.col,sx*1.6,.4,-.4);}
   gl(g,new T.SphereGeometry(.55,8,6),0x33f0ff,0,.3,.9);
   const rg=gl(g,new T.TorusGeometry(1.1,.14,6,16),0x6dffb0,0,-.35,0,HP);rg.userData.sp=12;g.userData.rotors.push(rg);}
- if(f==='p')ironAir('gunship',g);if(f==='e')vaeUnit('gunship',g);return g;}
+ if(f!=='e')ironAir('gunship',g,null,f);if(f==='e')vaeUnit('gunship',g);return g;}
 function retint(g){g.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial||m.userData.paint||m.vertexColors||m.emissiveIntensity>0&&m.emissive.getHex())return;const c=m.color,r=c.r*255,gr=c.g*255,b=c.b*255;
   if(gr>=r&&gr>b+5){o.material=mat(((Math.min(255,r*1.5+10)|0)<<16)|((Math.min(255,gr*1.08)|0)<<8)|(b*.75|0));}});return g;}
 const GLBMOD={};
