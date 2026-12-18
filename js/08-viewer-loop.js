@@ -70,6 +70,8 @@ function update(dt){
  if(keys.w||keys.arrowup)panWorld(0,-sp);if(keys.s||keys.arrowdown)panWorld(0,sp);if(keys.a||keys.arrowleft)panWorld(-sp,0);if(keys.d||keys.arrowright)panWorld(sp,0);
  cam.x=clamp(cam.x,-MAP+8,MAP-8);cam.z=clamp(cam.z,-MAP+8,MAP-8);
  if(state==='play'){
+  if(slowT>0){slowT-=dt;dt*=.4;}
+  updFx(dt);
   time+=dt;
   for(const k of['p','e','r']){const m=k==='e'?.75:k==='r'?.7:1;res[k].s+=sRate(k)*dt*m;res[k].w+=wRate(k)*dt*m;}
   updNodes(dt);if(orb.cd>0)orb.cd-=dt;if(orb.hcd>0)orb.hcd-=dt;if(ownedKind('p','beacon')){if(orb.cd>0)orb.cd-=dt*.6;if(orb.hcd>0)orb.hcd-=dt*.6;}

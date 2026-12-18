@@ -20,7 +20,7 @@ function addSquad(team,type,x,z){const D=UD[type],g=new T.Group();g.position.set
   sol.push({hp:D.hp,maxhp:D.hp,x:sx,z:sz,face:f,cd:Math.random()*D.cd,alive:true,mesh:m,off:o,mv:0,aimT:0,fireT:0,hitT:0,an:{w:0,a:0,ph:Math.random()*6,t:Math.random()*6}});}
  const u={id:++uid,kind:'u',team,type,cls:'inf',hp:D.hp*(D.n||4),maxhp:D.hp*(D.n||4),pos:new T.Vector3(x,0,z),r:D.r,h:D.h,mesh:g,face:f,aim:f,cd:0,order:{t:'idle'},dead:false,sol};
  attach(u);units.push(u);return u;}
-function killSol(e,s,src,amt,expl){s.alive=false;blast(new T.Vector3(s.x,1.2,s.z),1.1,0xffa040,.3);
+function killSol(e,s,src,amt,expl){s.alive=false;if(curAtt)credit(curAtt,1);blast(new T.Vector3(s.x,1.2,s.z),1.1,0xffa040,.3);
  e.mesh.remove(s.mesh);s.mesh.position.set(s.x,0,s.z);scene.add(s.mesh);const P=s.mesh.userData.parts,p0={};P.flash.visible=false;for(const n of['body','legL','legR','armL','armR'])p0[n]=[P[n].rotation.x,P[n].rotation.z];
  const a=src?Math.atan2(s.x-src.x,s.z-src.z):Math.random()*6.28,sp=expl?7+Math.random()*4:2.5+Math.min(amt||20,40)*.08,sg=Math.random()<.5?-1:1;
  s.mesh.rotation.order='YXZ';
@@ -54,7 +54,8 @@ function findTarget(u,range){let best=null,bs=1e9;const D=UD[u.type],mm=D.m,mn=D
  for(const e of units){if(e.dead||e.team===u.team||!((mm[e.cls]||0)>0))continue;const d=edge(u,e);if(d<mn)continue;if(d<=range&&d<bs){bs=d;best=e;}}
  for(const e of buildings){if(e.dead||e.team===u.team)continue;const d=edge(u,e);if(d<mn)continue;if(d<=range&&d+6<bs){bs=d+6;best=e;}}
  return best;}
-function damage(e,amt,s,src,expl){if(e.dead)return;if(e.kind==='u')amt*=1-.15*lvl(e.team,e.cls,'arm');
+let curAtt=null,slowT=0;
+function damage(e,amt,s,src,expl){if(e.dead)return;if(e.kind==='u')amt*=(1-.15*lvl(e.team,e.cls,'arm'))*(1-.06*(e.vet||0));
  if(e.sol){if(!s||!s.alive){const al=e.sol.filter(x=>x.alive);if(!al.length)return;s=al[(Math.random()*al.length)|0];}
   if(src){const dx=s.x-src.x,dz=s.z-src.z,L=Math.hypot(dx,dz)||1,m=expl?7:1.2;s.kvx=(s.kvx||0)+dx/L*m;s.kvz=(s.kvz||0)+dz/L*m;}
   s.hp-=amt;if(s.hp<=0)killSol(e,s,src,amt,expl);else s.hitT=.3;let h=0;for(const x of e.sol)if(x.alive)h+=x.hp;e.hp=h;}
@@ -64,7 +65,9 @@ function damage(e,amt,s,src,expl){if(e.dead)return;if(e.kind==='u')amt*=1-.15*lv
  if(AIS[e.team]){const A=AIS[e.team];A.alertT=time;A.alertPos={x:e.pos.x,z:e.pos.z};}
  else if(time-lastAlert>12&&(e.kind==='b'||e.type)){lastAlert=time;lastAlertPos={x:e.pos.x,z:e.pos.z};toast('Under attack!');}
  if(e.hp<=0||(e.sol&&!e.sol.some(x=>x.alive)))kill(e);}
-function kill(e){if(e.dead)return;e.dead=true;
+function kill(e){if(e.dead)return;e.dead=true;if(curAtt&&!e.sol)credit(curAtt,e.kind==='b'?6:4);
+ if(!e.sol&&(e.cls==='veh'||e.cls==='air'||(e.kind==='b'&&e.type==='base'))&&typeof Image!=='undefined'&&nearCam(e.pos.x,e.pos.z,70)&&visAt(e.pos.x,e.pos.z)&&(e.team==='p'||(curAtt&&curAtt.team==='p')))slowT=.55;
+
  blast(new T.Vector3(e.pos.x,1.5,e.pos.z),e.kind==='b'?e.r*1.3:2.2,0xffa040,e.kind==='b'?.8:.45);
  if(e.kind==='b'){if(e.research){delete pend[e.team][e.research.key];e.research=null;}if(e.slot)e.slot.taken=null;if(e.type==='base'){if(e.team==='p')endGame(false);else if(!buildings.some(x=>x!==e&&x.type==='base'&&!x.dead&&x.team!=='p'))endGame(true);else toast(FAC[e.team].name+' base destroyed!');}}}
 const shellGeo=new T.SphereGeometry(.4,8,6);shellGeo.userData.shared=true;const shellMat=new T.MeshBasicMaterial({color:0xffb050}),shells=[];
@@ -74,13 +77,35 @@ function impact(q){const R=q.sp,src={x:q.tx,z:q.tz};blast(new T.Vector3(q.tx,1,q
   else{const d=Math.hypot(e.pos.x-q.tx,e.pos.z-q.tz)-e.r;if(d<=R)damage(e,q.dmg*mm*(1-.6*Math.max(0,d)/R),null,src,true);}}}
 const bo=(u,k)=>u.buff&&u.buff[k]>0;
 
+/* ---------- veterancy, flanking, cover, floating text ---------- */
+const VETK=[4,10,20],VETC=['#d08a4a','#cfd6dd','#ffd24a'];
+function credit(u,v){if(u.dead||u.team===undefined)return;u.kills=(u.kills||0)+v;const r=u.kills>=VETK[2]?3:u.kills>=VETK[1]?2:u.kills>=VETK[0]?1:0;if(r>(u.vet||0)){u.vet=r;
+ if(u.sol){let h=0;for(const x of u.sol)if(x.alive){x.hp=Math.min(x.maxhp,x.hp+x.maxhp*.3);h+=x.hp;}u.hp=h;}
+ else u.hp=Math.min(u.maxhp,u.hp+u.maxhp*.3);
+ if(typeof document!=='undefined'){if(u.chev)u.mesh.remove(u.chev);const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.fillStyle=VETC[r-1];g.strokeStyle='#000';g.lineWidth=3;g.font='bold 34px sans-serif';g.textAlign='center';const t='^'.repeat(r);g.strokeText(t,64,36);g.fillText(t,64,36);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(2.2,.8,1);sp.position.y=(u.h||2)+2.6;sp.renderOrder=9;u.mesh.add(sp);u.chev=sp;}
+ if(u.team==='p')floatText(u.pos.x,(u.h||2)+3.4,u.pos.z,'Promoted!',0xffd24a);}}
+function flankMul(t,src){if(t.kind!=='u'||t.cls==='air'||t.face===undefined||!src)return 1;const dx=src.x-t.pos.x,dz=src.z-t.pos.z,L=Math.hypot(dx,dz);if(L<6)return 1;
+ const d=(dx*Math.sin(t.face)+dz*Math.cos(t.face))/L;return d<-.4?1.4:d<.2?1.15:1;}
+function inCover(t,u){const px=t.pos.x,pz=t.pos.z,sx=u.pos.x-px,sz=u.pos.z-pz,SL2=Math.hypot(sx,sz)||1;
+ for(const r of rocks){const rx=r.position.x-px,rz=r.position.z-pz,rd=Math.hypot(rx,rz);if(rd>5.5||rd>=SL2)continue;if((rx*sx+rz*sz)/(rd*SL2||1)>.6)return true;}return false;}
+const ftx=[];
+function floatText(x,y,z,txt,col){if(typeof document==='undefined'||!visAt(x,z)||!nearCam(x,z,110))return;
+ const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 40px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000';g.fillStyle='#'+('000000'+col.toString(16)).slice(-6);g.strokeText(txt,128,46);g.fillText(txt,128,46);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(6,1.5,1);sp.position.set(x,y,z);sp.renderOrder=10;scene.add(sp);ftx.push({sp,t:0});}
+let smT=0;
+function updFx(dt){for(let i=ftx.length-1;i>=0;i--){const f=ftx[i];f.t+=dt;f.sp.position.y+=dt*1.6;f.sp.material.opacity=Math.max(0,1.4-f.t*1.1);if(f.t>1.3){scene.remove(f.sp);f.sp.material.map.dispose();f.sp.material.dispose();ftx.splice(i,1);}}
+ smT-=dt;if(smT>0)return;smT=.3;let n=0;
+ for(const u of units){if(u.dead||(u.cls!=='veh'&&u.cls!=='air')||u.hp>u.maxhp*.5||n>5)continue;if(!visAt(u.pos.x,u.pos.z)||!nearCam(u.pos.x,u.pos.z,90))continue;n++;
+  blast(new T.Vector3(u.pos.x+(Math.random()-.5),(u.h||2)+.6,u.pos.z+(Math.random()-.5)),.7+(u.hp<u.maxhp*.25?.5:0),u.hp<u.maxhp*.25?0xff7a30:0x444444,.55);}}
+
 /* ---------- projectiles + aim ---------- */
 const ACC={marine:.76,rocket:.64,sniper:.97,hog:.7,tank:.82,gunship:.7,hero:.9,heli:.72,bomber:.6,rtruck:.58,hunter:.88,heavy:.82},ACCD={inf:.74,veh:.76,air:.7};
 function hitChance(u,t,sh,d){const D=UD[u.type];let a=(ACC[u.type]||ACCD[u.cls]||.72)*(sh&&sh.sk?sh.sk:1);
  const rr=Math.min(1.25,d/Math.max(1,D.rng)),far=D.rng>20?.28:.5;a*=1-far*Math.pow(rr,1.4);
  const mv=sh?sh.mv>.8:u.mov;if(mv)a*=u.cls==='veh'?.7:.8;
  a*=({inf:.92,veh:1.08,air:.85})[t.cls]||1;if(t.mov)a*=.9;
- a+=.03*lvl(u.team,u.cls,'dmg')+(bo(u,'dmg')?.08:0);if(sh&&sh.hp<sh.maxhp*.35)a*=.9;
+ a+=.03*lvl(u.team,u.cls,'dmg')+(bo(u,'dmg')?.08:0)+.02*(u.vet||0);if(t.cls==='inf'&&!t.mov&&inCover(t,u))a*=.72;if(sh&&sh.hp<sh.maxhp*.35)a*=.9;
  if(t.kind==='b')return Math.max(.93,Math.min(.99,a+.45));
  return Math.max(.06,Math.min(.96,a));}
 const PMAX=600,pPos=new Float32Array(PMAX*6),pCol=new Float32Array(PMAX*6),pGeo=new T.BufferGeometry();
@@ -94,7 +119,9 @@ function spawnProj(a,e,o){const dx=e.x-a.x,dy=e.y-a.y,dz=e.z-a.z,dist=Math.hypot
  if(q.big){q.m=new T.Mesh(shellGeo,shellMat);q.m.scale.setScalar(.35);q.m.position.copy(a);scene.add(q.m);}projs.push(q);}
 function projEnd(q){const P=new T.Vector3(q.px,q.py,q.pz),vis=visAt(P.x,P.z)&&nearCam(P.x,P.z,130);
  if(q.hit){if(q.t.dead)return;let vs=q.vs;if(q.t.sol&&(!vs||!vs.alive)){const al=q.t.sol.filter(x=>x.alive);vs=al[(Math.random()*al.length)|0]||null;}
-  damage(q.t,q.amt,vs,q.src,q.ex);
+  const fl=flankMul(q.t,q.src);if(fl>1){q.amt*=fl;if(vis&&time-(q.t.flT||-9)>2.5){q.t.flT=time;floatText(q.t.pos.x,(q.t.h||2)+2.2,q.t.pos.z,fl>1.3?'Rear hit!':'Flanked!',0xffd070);}}
+  curAtt=q.att&&!q.att.dead?q.att:null;damage(q.t,q.amt,vs,q.src,q.ex);curAtt=null;
+  if(vis&&(q.t.cls==='veh'||q.t.cls==='air'))debris(P.x,Math.max(.5,P.y),P.z,3,0xffcf70,9);
   if(vs&&q.splash&&q.t.sol)for(const x of q.t.sol)if(x.alive&&x!==vs&&Math.hypot(x.x-vs.x,x.z-vs.z)<3)damage(q.t,q.amt*.6,x,q.src,true);
   if(vis){if(q.ex){blast(P,1.2,q.col2,.25);if(!vs&&q.t.cls!=='air')debris(P.x,.5,P.z,3,0x6b5a45,7);}else blast(P,.45,0xffe9b0,.1);}return;}
  if(vis){if(q.ex){blast(P,1.7,0xd8c8a0,.22);debris(P.x,.3,P.z,2,0x6b5a45,6);}else if(P.y<1.5)blast(P,.55,0xd8c8a0,.14);}
@@ -142,8 +169,8 @@ function shoot(u,t,sh){const D=UD[u.type],rt=bo(u,'rate')?.5:1;if(sh){sh.cd=D.cd
  if(!hit){const L=Math.max(.01,d),ux=(b.x-a.x)/L,uz=(b.z-a.z)/L,sd=(Math.random()<.5?-1:1)*(1.1+Math.random()*(1.2+d*.12)),ext=1+Math.random()*7;
   e.x+=-uz*sd+ux*ext;e.z+=ux*sd+uz*ext;e.y=t.cls==='air'?e.y+(Math.random()<.5?-2:2):Math.max(.1,e.y*(1-ext/9));}
  const big=ex&&D.dmg>=20,sp=D.rng>20?130:big?40:ex?58:88;
- spawnProj(a,e,{hit,t,vs,sp,len:big?7:ex?3.5:2.6,col,col2,big,ex,splash:!!(vs&&u.cls==='veh'&&ex),team:u.team,mm:D.m,
-  amt:dmgB*(D.m[t.cls]||0)*(.9+Math.random()*.2)*(t.kind==='b'?1:1.3),src:{x:sh?sh.x:u.pos.x,z:sh?sh.z:u.pos.z}});
+ spawnProj(a,e,{hit,t,vs,sp,len:big?7:ex?3.5:2.6,col,col2,big,ex,splash:!!(vs&&u.cls==='veh'&&ex),team:u.team,mm:D.m,att:u,
+  amt:dmgB*(D.m[t.cls]||0)*(.9+Math.random()*.2)*(t.kind==='b'?1:1.3)*(1+.12*(u.vet||0)),src:{x:sh?sh.x:u.pos.x,z:sh?sh.z:u.pos.z}});
  if(!sh&&u.sus)u.sus.vp-=ex?2.2:.15;}
 function squadStep(u,D,dt,tgt,des){
  if(des!==null)u.face=turn(u.face,des,9*dt);
