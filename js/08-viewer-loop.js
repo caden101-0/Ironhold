@@ -73,6 +73,7 @@ function update(dt){
   if(slowT>0){slowT-=dt;dt*=.4;}
   updFx(dt);
   time+=dt;
+  if(state==='play'){const nt=tech.p+1;if(nt<=4&&!(window.__tn>=nt)){const eb=buildings.find(b=>b.team==='p'&&b.type==='base'&&b.built&&!b.dead);if(eb&&!eb.techUp&&res.p.s>=TC[nt-1][0]&&res.p.w>=TC[nt-1][1]){window.__tn=nt;toast('Tech '+nt+' ready to upgrade');}}}
   for(const k of['p','e','r']){const m=k==='e'?.75:k==='r'?.7:1;res[k].s+=sRate(k)*dt*m;res[k].w+=wRate(k)*dt*m;}
   updNodes(dt);if(orb.cd>0)orb.cd-=dt;if(orb.hcd>0)orb.hcd-=dt;if(ownedKind('p','beacon')){if(orb.cd>0)orb.cd-=dt*.6;if(orb.hcd>0)orb.hcd-=dt*.6;}
   for(const b of buildings)if(!b.dead)updBuilding(b,dt);

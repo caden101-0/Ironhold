@@ -38,7 +38,7 @@ function addBuilding(team,type,x,z,instant){const D=BD[type];const g=bldModel(ty
 const countBuilt=(team,t)=>buildings.reduce((n,b)=>n+(b.team===team&&b.type===t&&b.built&&!b.dead?1:0),0);
 const popUsed=team=>units.reduce((n,u)=>n+(u.team===team&&!u.dead&&!u.guard?UD[u.type].pop:0),0)+buildings.reduce((n,b)=>n+(b.team===team?b.queue.reduce((m,t)=>m+UD[t].pop,0):0),0);
 const popCap=team=>Math.min(120,30+10*countBuilt(team,'reactor'));
-const sRate=team=>2+4*countBuilt(team,'supply')+nodeSup(team),wRate=team=>.3+1.2*countBuilt(team,'reactor')+.8*ownedKind(team,'relay');
+const sRate=team=>{const n=countBuilt(team,'supply');return 1.2+4*Math.min(n,4)+2*Math.max(0,n-4)+nodeSup(team);},wRate=team=>.3+1.2*countBuilt(team,'reactor')+.8*ownedKind(team,'relay');
 
 /* ---------- fx ---------- */
 function addFx(m,life,op,kind,r,onEnd){scene.add(m);fx.push({m,life,max:life,op,kind,r,onEnd});}

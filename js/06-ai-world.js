@@ -117,7 +117,7 @@ function endGame(win){if(state!=='play')return;state=win?'won':'lost';
  $('endP').textContent=win?'Both enemy bases have fallen. Time: '+fmt(time):'Your command base was destroyed. Time: '+fmt(time);
  $('end').style.display='flex';}
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-function resetGame(){
+function resetGame(){window.__tn=0;
  for(const e of units.concat(buildings))removeEnt(e);units=[];buildings=[];
  for(const f of fx){scene.remove(f.m);if(!f.m.geometry.userData.shared)f.m.geometry.dispose();f.m.material.dispose();}fx=[];
  for(const k of['p','e','r'])for(const s of slots[k])s.taken=null;
